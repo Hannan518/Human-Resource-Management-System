@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block page_title %}Training Courses{% endblock %}
+{% block header_actions %}
+<a href="{{ url_for('create_course') }}" class="btn">+ New Course</a>
+{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-toolbar">
+            <input type="text" class="form-control table-search" placeholder="Search courses...">
+        </div>
+        <table class="table">
+            <thead>
+                <tr><th>Name</th><th>Instructor</th><th>Duration (hrs)</th><th>Capacity</th><th>Enrolled</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for c in courses %}
+                <tr>
+                    <td><strong>{{ c.name }}</strong></td>
+                    <td>{{ c.instructor or '--' }}</td>
+                    <td>{{ c.duration_hours }}</td>
+                    <td>{{ c.max_participants }}</td>
+                    <td>{{ c.enrolled_count }}</td>
+                    <td><span class="badge badge-{{ c.status }}">{{ c.status }}</span></td>
+                    <td class="actions">
+                        <a href="{{ url_for('edit_course', id=c.id) }}" class="btn btn-sm">Edit</a>
+                        <a href="{{ url_for('delete_course', id=c.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">Delete</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center">No courses.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

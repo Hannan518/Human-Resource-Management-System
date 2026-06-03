@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block page_title %}Appraisal Cycles{% endblock %}
+{% block header_actions %}
+<a href="{{ url_for('create_cycle') }}" class="btn">+ New Cycle</a>
+{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-toolbar">
+            <input type="text" class="form-control table-search" placeholder="Search cycles...">
+        </div>
+        <table class="table">
+            <thead>
+                <tr><th>Name</th><th>Start</th><th>End</th><th>Status</th><th>Reviews</th><th>Completed</th></tr>
+            </thead>
+            <tbody>
+                {% for c in cycles %}
+                <tr>
+                    <td><strong>{{ c.name }}</strong></td>
+                    <td>{{ c.start_date }}</td>
+                    <td>{{ c.end_date }}</td>
+                    <td><span class="badge badge-{{ c.status }}">{{ c.status }}</span></td>
+                    <td>{{ c.total_reviews }}</td>
+                    <td>{{ c.completed }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center">No appraisal cycles.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HRMS Database ER Diagram</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+  body { margin: 20px; background: #fff; font-family: sans-serif; }
+  .controls { margin-bottom: 15px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .controls button { padding: 6px 14px; cursor: pointer; background: #4f46e5; color: #fff; border: none; border-radius: 4px; font-size: 14px; }
+  .controls button:hover { background: #4338ca; }
+  .controls label { font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  #container { overflow: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; }
+  h1 { font-size: 20px; margin-bottom: 5px; }
+  .legend { margin-top: 20px; font-size: 13px; }
+  .legend table { border-collapse: collapse; }
+  .legend td { padding: 4px 12px; border: 1px solid #e2e8f0; }
+  .legend td:first-child { font-family: monospace; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>HRMS — Database Entity Relationship Diagram</h1>
+<div class="controls">
+  <button onclick="downloadPNG()">Download PNG</button>
+  <button onclick="downloadSVG()">Download SVG</button>
+  <button onclick="window.print()">Print / PDF</button>
+  <label><input type="checkbox" checked onchange="toggleLabels()"> Show column details</label>
+</div>
+<div id="container">
+  <pre class="mermaid">
+erDiagram
+    departments {
+        int id PK
+        nvarchar name
+        nvarchar description
+        int manager_id FK
+        datetime2 created_at
+        datetime2 updated_at
+    }
+    roles {
+        int id PK
+        nvarchar title
+        nvarchar description
+        int department_id FK
+        float salary_min
+        float salary_max
+        datetime2 created_at
+    }
+    employees {
+        int id PK
+        nvarchar employee_code
+        nvarchar first_name
+        nvarchar last_name
+        nvarchar email
+        nvarchar phone
+        date hire_date
+        int department_id FK
+        int role_id FK
+        int manager_id FK
+        float salary
+        nvarchar status
+        nvarchar photo
+        datetime2 created_at
+        datetime2 updated_at
+    }
+    job_postings {
+        int id PK
+        nvarchar title
+        nvarchar description
+        int department_id FK
+        int role_id FK
+        nvarchar requirements
+        nvarchar location
+        nvarchar status
+        date posted_date
+        date closing_date
+        datetime2 created_at
+    }
+    applications {
+        int id PK
+        int job_posting_id FK
+        nvarchar candidate_name
+        nvarchar candidate_email
+        nvarchar candidate_phone
+        nvarchar resume_text
+        nvarchar status
+        date applied_date
+        datetime2 created_at
+    }
+    interviews {
+        int id PK
+        int application_id FK
+        int interviewer_id FK
+        datetime2 interview_date
+        nvarchar mode
+        nvarchar feedback
+        int rating
+        nvarchar result
+        datetime2 created_at
+    }
+    attendance {
+        int id PK
+        int employee_id FK
+        date date
+        time check_in
+        time check_out
+        nvarchar status
+        nvarchar notes
+        datetime2 created_at
+    }
+    leave_requests {
+        int id PK
+        int employee_id FK
+        nvarchar leave_type
+        date start_date
+        date end_date
+        nvarchar reason
+        nvarchar status
+        int approved_by FK
+        datetime2 approved_at
+        datetime2 created_at
+    }
+    salary_structures {
+        int id PK
+        nvarchar name
+        float basic_percent
+        float hra_percent
+        float da_percent
+        float travel_allowance
+        float medical_allowance
+        float other_allowances
+        float deduction_percent
+        datetime2 created_at
+    }
+    payroll {
+        int id PK
+        int employee_id FK
+        int month
+        int year
+        float basic_pay
+        float hra
+        float da
+        float travel_allowance
+        float medical_allowance
+        float other_allowances
+        float total_allowances
+        float deductions
+        float gross_pay
+        float net_pay
+        nvarchar status
+        date generated_date
+        date paid_date
+        datetime2 created_at
+    }
+    appraisal_cycles {
+        int id PK
+        nvarchar name
+        date start_date
+        date end_date
+        nvarchar status
+        datetime2 created_at
+    }
+    appraisals {
+        int id PK
+        int employee_id FK
+        int cycle_id FK
+        int reviewer_id FK
+        float overall_rating
+        nvarchar comments
+        nvarchar status
+        datetime2 created_at
+        datetime2 updated_at
+    }
+    kpis {
+        int id PK
+        int appraisal_id FK
+        nvarchar kpi_name
+        float kpi_weight
+        float score
+        nvarchar comments
+        datetime2 created_at
+    }
+    training_courses {
+        int id PK
+        nvarchar name
+        nvarchar description
+        nvarchar instructor
+        float duration_hours
+        int max_participants
+        nvarchar status
+        datetime2 created_at
+    }
+    enrollments {
+        int id PK
+        int employee_id FK
+        int course_id FK
+        date enrollment_date
+        date completion_date
+        nvarchar status
+        float score
+        datetime2 created_at
+    }
+    certifications {
+        int id PK
+        int employee_id FK
+        nvarchar name
+        nvarchar issuing_authority
+        date issue_date
+        date expiry_date
+        nvarchar credential_url
+        datetime2 created_at
+    }
+    audit_log {
+        int id PK
+        nvarchar table_name
+        int record_id
+        nvarchar action
+        nvarchar old_values
+        nvarchar new_values
+        nvarchar changed_by
+        datetime2 changed_at
+    }
+
+    departments ||--o{ roles : "has"
+    departments ||--o{ employees : "employs"
+    departments ||--o{ job_postings : "posts"
+    employees |o--|| departments : "belongs to"
+    employees |o--|| roles : "has role"
+    employees |o--o{ employees : "manages"
+    departments |o--o| employees : "managed by"
+    roles ||--o{ job_postings : "linked to"
+    job_postings ||--o{ applications : "receives"
+    applications ||--o| interviews : "scheduled as"
+    employees |o--o{ interviews : "conducted by"
+    employees ||--o{ attendance : "has"
+    employees ||--o{ leave_requests : "requests"
+    employees |o--o{ leave_requests : "approved by"
+    employees ||--o{ payroll : "receives"
+    appraisal_cycles ||--o{ appraisals : "contains"
+    employees ||--o{ appraisals : "evaluated in"
+    employees |o--o{ appraisals : "reviewed by"
+    appraisals ||--o{ kpis : "measures"
+    training_courses ||--o{ enrollments : "enrolled in"
+    employees ||--o{ enrollments : "participates"
+    employees ||--o{ certifications : "holds"
+  </pre>
+</div>
+
+<div class="legend">
+  <h3>Legend</h3>
+  <table>
+    <tr><td>||--o{</td><td>One to Many</td><td style="color:#888">e.g., one department → many employees</td></tr>
+    <tr><td>|o--o{</td><td>Zero/One to Many</td><td style="color:#888">e.g., one manager → many reports (or no manager)</td></tr>
+    <tr><td>||--||</td><td>One to One</td><td style="color:#888">e.g., one application → one interview</td></tr>
+  </table>
+</div>
+
+<script>
+  mermaid.initialize({
+    theme: 'default',
+    maxTextSize: 100000,
+    securityLevel: 'loose',
+    er: {
+      layoutDirection: 'TB',
+      minEntityWidth: 100,
+      minEntityHeight: 40,
+      entityPadding: 15,
+      fontSize: 12,
+      stroke: '#4f46e5',
+      fill: '#eef2ff'
+    }
+  });
+
+  function toggleLabels() {
+    var svg = document.querySelector('.mermaid svg');
+    if (!svg) return;
+    var show = document.querySelector('input[type=checkbox]').checked;
+    svg.querySelectorAll('.er.entityLabel').forEach(function(el) {
+      el.style.display = show ? '' : 'none';
+    });
+    svg.querySelectorAll('.er.attributeBox').forEach(function(el) {
+      el.style.display = show ? '' : 'none';
+    });
+  }
+
+  function downloadSVG() {
+    var svg = document.querySelector('.mermaid svg');
+    if (!svg) { alert('Diagram not rendered yet'); return; }
+    var clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    var blob = new Blob([clone.outerHTML], { type: 'image/svg+xml' });
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'HRMS_ERD.svg';
+    link.click();
+  }
+
+  function downloadPNG() {
+    var svg = document.querySelector('.mermaid svg');
+    if (!svg) { alert('Diagram not rendered yet'); return; }
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext('2d');
+    var img = new Image();
+    var svgData = new XMLSerializer().serializeToString(svg);
+    img.onload = function() {
+      canvas.width = img.width * 2;
+      canvas.height = img.height * 2;
+      ctx.scale(2, 2);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      var link = document.createElement('a');
+      link.href = canvas.toDataURL('image/png');
+      link.download = 'HRMS_ERD.png';
+      link.click();
+    };
+    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+  }
+</script>
+</body>
+</html>

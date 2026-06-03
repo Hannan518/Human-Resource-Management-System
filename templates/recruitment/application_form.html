@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block page_title %}{{ 'Edit' if app else 'New' }} Application{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="POST" class="form">
+            <div class="form-group">
+                <label>Job Posting</label>
+                <select name="job_posting_id" required class="form-control">
+                    {% for p in postings %}
+                    <option value="{{ p.id }}" {{ 'selected' if app and app.job_posting_id == p.id }}>{{ p.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Candidate Name</label>
+                    <input type="text" name="candidate_name" value="{{ app.candidate_name if app else '' }}" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="candidate_email" value="{{ app.candidate_email if app else '' }}" required class="form-control">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Phone</label>
+                <input type="text" name="candidate_phone" value="{{ app.candidate_phone if app else '' }}" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Resume / Notes</label>
+                <textarea name="resume_text" class="form-control" rows="6">{{ app.resume_text if app else '' }}</textarea>
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status" class="form-control">
+                    {% for s in ['submitted', 'screened', 'shortlisted', 'rejected', 'hired'] %}
+                    <option value="{{ s }}" {{ 'selected' if app and app.status == s }}>{{ s | capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-actions">
+                <a href="{{ url_for('list_applications') }}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn">{{ 'Update' if app else 'Create' }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

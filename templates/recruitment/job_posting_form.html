@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block page_title %}{{ 'Edit' if posting else 'New' }} Job Posting{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="POST" class="form">
+            <div class="form-group">
+                <label>Job Title</label>
+                <input type="text" name="title" value="{{ posting.title if posting else '' }}" required class="form-control">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Department</label>
+                    <select name="department_id" required class="form-control">
+                        {% for d in departments %}
+                        <option value="{{ d.id }}" {{ 'selected' if posting and posting.department_id == d.id }}>{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select name="role_id" class="form-control">
+                        <option value="">Any</option>
+                        {% for r in roles %}
+                        <option value="{{ r.id }}" {{ 'selected' if posting and posting.role_id == r.id }}>{{ r.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" class="form-control" rows="4">{{ posting.description if posting else '' }}</textarea>
+            </div>
+            <div class="form-group">
+                <label>Requirements</label>
+                <textarea name="requirements" class="form-control" rows="4">{{ posting.requirements if posting else '' }}</textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" name="location" value="{{ posting.location if posting else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select name="status" class="form-control">
+                        {% for s in ['open', 'closed', 'filled', 'cancelled'] %}
+                        <option value="{{ s }}" {{ 'selected' if posting and posting.status == s }}>{{ s | capitalize }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Closing Date</label>
+                <input type="date" name="closing_date" value="{{ posting.closing_date if posting else '' }}" class="form-control">
+            </div>
+            <div class="form-actions">
+                <a href="{{ url_for('list_job_postings') }}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn">{{ 'Update' if posting else 'Post' }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

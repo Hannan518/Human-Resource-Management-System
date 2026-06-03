@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block page_title %}Certifications{% endblock %}
+{% block header_actions %}
+<a href="{{ url_for('create_certification') }}" class="btn">+ Add Certification</a>
+{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-toolbar">
+            <input type="text" class="form-control table-search" placeholder="Search certifications...">
+        </div>
+        <table class="table">
+            <thead>
+                <tr><th>Employee</th><th>Certification</th><th>Authority</th><th>Issue Date</th><th>Expiry</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for c in certifications %}
+                <tr>
+                    <td>{{ c.emp_name }}</td>
+                    <td><strong>{{ c.name }}</strong></td>
+                    <td>{{ c.issuing_authority or '--' }}</td>
+                    <td>{{ c.issue_date }}</td>
+                    <td>{{ c.expiry_date or 'No expiry' }}</td>
+                    <td><a href="{{ url_for('delete_certification', id=c.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">Delete</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center">No certifications.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

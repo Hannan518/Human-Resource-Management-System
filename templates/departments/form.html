@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block page_title %}{{ 'Edit' if department else 'Add' }} Department{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="POST" class="form">
+            <div class="form-group">
+                <label>Department Name</label>
+                <input type="text" name="name" value="{{ department.name if department else '' }}" required class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" class="form-control" rows="3">{{ department.description if department else '' }}</textarea>
+            </div>
+            <div class="form-actions">
+                <a href="{{ url_for('list_departments') }}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn">{{ 'Update' if department else 'Create' }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block page_title %}Employees{% endblock %}
+{% block header_actions %}
+<a href="{{ url_for('create_employee') }}" class="btn">+ Add Employee</a>
+{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-toolbar">
+            <input type="text" class="form-control table-search" placeholder="Search employees by name, code, email...">
+        </div>
+        <table class="table">
+            <thead>
+                <tr><th>Photo</th><th>Code</th><th>Name</th><th>Email</th><th>Department</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for e in employees %}
+                <tr>
+                    <td>
+                        {% if e.photo %}
+                        <img src="{{ url_for('static', filename='uploads/employees/' + e.photo) }}" style="width:32px;height:32px;object-fit:cover;border-radius:50%;">
+                        {% else %}
+                        <span style="display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;">{{ e.first_name[0] }}{{ e.last_name[0] }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ e.employee_code }}</td>
+                    <td><a href="{{ url_for('view_employee', id=e.id) }}">{{ e.first_name }} {{ e.last_name }}</a></td>
+                    <td>{{ e.email }}</td>
+                    <td>{{ e.dept_name }}</td>
+                    <td>{{ e.role_title }}</td>
+                    <td><span class="badge badge-{{ e.status }}">{{ e.status }}</span></td>
+                    <td class="actions">
+                        <a href="{{ url_for('view_employee', id=e.id) }}" class="btn btn-sm">View</a>
+                        <a href="{{ url_for('edit_employee', id=e.id) }}" class="btn btn-sm">Edit</a>
+                        <a href="{{ url_for('delete_employee', id=e.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Terminate this employee?')">Terminate</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center">No employees found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

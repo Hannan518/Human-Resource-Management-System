@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block page_title %}{{ 'Edit' if pr else 'Add' }} Payroll Record{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="POST" class="form">
+            {% if not pr %}
+            <div class="form-group">
+                <label>Employee</label>
+                <select name="employee_id" required class="form-control">
+                    <option value="">Select Employee</option>
+                    {% for e in employees %}
+                    <option value="{{ e.id }}">{{ e.employee_code }} - {{ e.name }} (${{ "%.2f"|format(e.salary) }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Month</label>
+                    <select name="month" class="form-control">
+                        {% for m in range(1,13) %}
+                        <option value="{{ m }}" {{ 'selected' if pr and pr.month == m }}>{{ m }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Year</label>
+                    <select name="year" class="form-control">
+                        {% for y in range(2024, 2027) %}
+                        <option value="{{ y }}" {{ 'selected' if pr and pr.year == y }}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Basic Pay</label>
+                    <input type="number" step="0.01" name="basic_pay" value="{{ pr.basic_pay if pr else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>HRA</label>
+                    <input type="number" step="0.01" name="hra" value="{{ pr.hra if pr else '' }}" class="form-control">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>DA</label>
+                    <input type="number" step="0.01" name="da" value="{{ pr.da if pr else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Travel Allowance</label>
+                    <input type="number" step="0.01" name="travel_allowance" value="{{ pr.travel_allowance if pr else '' }}" class="form-control">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Medical Allowance</label>
+                    <input type="number" step="0.01" name="medical_allowance" value="{{ pr.medical_allowance if pr else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Other Allowances</label>
+                    <input type="number" step="0.01" name="other_allowances" value="{{ pr.other_allowances if pr else '' }}" class="form-control">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Deductions</label>
+                <input type="number" step="0.01" name="deductions" value="{{ pr.deductions if pr else '' }}" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status" class="form-control">
+                    {% for s in ['generated', 'approved', 'paid'] %}
+                    <option value="{{ s }}" {{ 'selected' if pr and pr.status == s }}>{{ s | capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-actions">
+                <a href="{{ url_for('list_payroll') }}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn">{{ 'Update' if pr else 'Create' }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

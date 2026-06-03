@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block page_title %}New Appraisal Cycle{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="POST" class="form">
+            <div class="form-group">
+                <label>Cycle Name</label>
+                <input type="text" name="name" placeholder="e.g. Q1 2025 Review" required class="form-control">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="date" name="start_date" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>End Date</label>
+                    <input type="date" name="end_date" required class="form-control">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status" class="form-control">
+                    {% for s in ['planned', 'active', 'completed'] %}
+                    <option value="{{ s }}">{{ s | capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-actions">
+                <a href="{{ url_for('list_cycles') }}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn">Create</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

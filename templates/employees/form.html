@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block page_title %}{{ 'Edit' if emp else 'Add' }} Employee{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="POST" class="form" enctype="multipart/form-data">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Employee Code</label>
+                    <input type="text" name="employee_code" value="{{ emp.employee_code if emp else '' }}" class="form-control" placeholder="Auto-generated if empty">
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select name="status" class="form-control">
+                        {% for s in ['active', 'inactive', 'on_leave'] %}
+                        <option value="{{ s }}" {{ 'selected' if emp and emp.status == s }}>{{ s | capitalize }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" name="first_name" value="{{ emp.first_name if emp else '' }}" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" name="last_name" value="{{ emp.last_name if emp else '' }}" required class="form-control">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" value="{{ emp.email if emp else '' }}" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" name="phone" value="{{ emp.phone if emp else '' }}" class="form-control">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Department</label>
+                    <select name="department_id" required class="form-control" id="deptSelect">
+                        <option value="">Select Department</option>
+                        {% for d in departments %}
+                        <option value="{{ d.id }}" {{ 'selected' if emp and emp.department_id == d.id }}>{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select name="role_id" required class="form-control" id="roleSelect">
+                        <option value="">Select Role</option>
+                        {% for r in roles %}
+                        <option value="{{ r.id }}" data-dept="{{ r.department_id }}" {{ 'selected' if emp and emp.role_id == r.id }}>{{ r.title }} ({{ r.dept_name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Manager</label>
+                    <select name="manager_id" class="form-control">
+                        <option value="">No Manager</option>
+                        {% for m in managers %}
+                        <option value="{{ m.id }}" {{ 'selected' if emp and emp.manager_id == m.id }}>{{ m.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Hire Date</label>
+                    <input type="date" name="hire_date" value="{{ emp.hire_date if emp else '' }}" required class="form-control">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Profile Photo</label>
+                <input type="file" name="photo" accept="image/*" class="form-control">
+                {% if emp and emp.photo %}
+                <div style="margin-top:.5rem;">
+                    <img src="{{ url_for('static', filename='uploads/employees/' + emp.photo) }}" style="width:60px;height:60px;object-fit:cover;border-radius:50%;">
+                    <span style="margin-left:.5rem;font-size:.85rem;color:var(--text-muted)">Current photo</span>
+                </div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label>Salary ($)</label>
+                <input type="number" step="0.01" name="salary" value="{{ emp.salary if emp else '0' }}" class="form-control">
+            </div>
+            <div class="form-actions">
+                <a href="{{ url_for('list_employees') }}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn">{{ 'Update' if emp else 'Create' }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

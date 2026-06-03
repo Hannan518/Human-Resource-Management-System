@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HRMS Database Diagram</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', -apple-system, sans-serif;
+  background: #f0f2f5;
+  padding: 20px;
+  color: #1a1a2e;
+}
+h1 {
+  text-align: center;
+  margin-bottom: 6px;
+  font-size: 26px;
+  color: #1a1a2e;
+}
+.subtitle {
+  text-align: center;
+  color: #666;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  background: #fff;
+  padding: 12px 20px;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.legend-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.legend-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+.legend-line svg { display: block; }
+#diagram-wrapper {
+  position: relative;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  padding: 30px;
+  overflow: auto;
+  min-height: 600px;
+}
+#diagram-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.table-box {
+  background: #fff;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  transition: box-shadow 0.2s;
+  position: relative;
+}
+.table-box:hover { box-shadow: 0 3px 12px rgba(0,0,0,.12); }
+.table-header {
+  padding: 7px 12px;
+  font-weight: 600;
+  font-size: 13px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.table-header .table-badge {
+  font-size: 10px;
+  background: rgba(255,255,255,.25);
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-weight: 400;
+  margin-left: auto;
+}
+.col-row {
+  display: flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  gap: 6px;
+  cursor: default;
+  transition: background 0.15s;
+}
+.col-row:last-of-type { border-bottom: none; }
+.col-row:hover { background: #f6f8fa; }
+.col-icon {
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+  font-size: 11px;
+}
+.col-name {
+  font-weight: 500;
+  color: #1a1a2e;
+  min-width: 100px;
+  font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  font-size: 11.5px;
+}
+.col-type {
+  color: #656d76;
+  font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  font-size: 11px;
+  min-width: 80px;
+}
+.col-null {
+  color: #999;
+  font-size: 10px;
+  margin-left: auto;
+}
+.col-default {
+  color: #888;
+  font-size: 10px;
+  font-family: 'Consolas', monospace;
+  margin-left: 8px;
+}
+.col-fkref {
+  color: #0969da;
+  font-size: 10px;
+  margin-left: auto;
+  font-family: 'Consolas', monospace;
+}
+#svg-connectors {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+#svg-connectors line, #svg-connectors path {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+#svg-connectors line:hover, #svg-connectors path:hover {
+  stroke-width: 3 !important;
+  opacity: 1 !important;
+}
+.table-box { z-index: 2; position: relative; }
+.module-org .table-header { background: #0969da; }
+.module-hr .table-header { background: #2da44e; }
+.module-recruit .table-header { background: #d08800; }
+.module-attend .table-header { background: #8250df; }
+.module-payroll .table-header { background: #cf222e; }
+.module-perf .table-header { background: #1b7c83; }
+.module-training .table-header { background: #7a5c00; }
+.module-audit .table-header { background: #656d76; }
+.tooltip {
+  position: absolute;
+  background: #1a1a2e;
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  pointer-events: none;
+  z-index: 100;
+  display: none;
+  max-width: 260px;
+  line-height: 1.5;
+}
+.actions {
+  text-align: center;
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.actions button {
+  padding: 8px 20px;
+  border: 1px solid #d0d7de;
+  background: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.15s;
+}
+.actions button:hover { background: #f0f2f5; border-color: #888; }
+.actions button.primary { background: #0969da; color: #fff; border-color: #0969da; }
+.actions button.primary:hover { background: #0550b3; }
+@media print {
+  body { background: #fff; padding: 0; }
+  .actions, .legend { display: none; }
+  #diagram-wrapper { box-shadow: none; border: none; padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<h1>HRMS Database Diagram</h1>
+<p class="subtitle">SQL Server Physical Schema — All 17 Tables with Columns, Types, Keys &amp; Relationships</p>
+
+<div class="legend">
+  <div class="legend-item"><span class="legend-dot" style="background:#0969da"></span> Organization</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#2da44e"></span> Core HR</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#d08800"></span> Recruitment</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#8250df"></span> Attendance &amp; Leave</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#cf222e"></span> Payroll</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#1b7c83"></span> Performance</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#7a5c00"></span> Training</div>
+  <div class="legend-item"><span class="legend-dot" style="background:#656d76"></span> Audit</div>
+  <div class="legend-line">
+    <svg width="50" height="20">
+      <line x1="2" y1="10" x2="35" y2="10" stroke="#0969da" stroke-width="2"/>
+      <circle cx="38" cy="10" r="3" fill="#0969da"/>
+    </svg>
+    Foreign Key → References
+  </div>
+  <div class="legend-item"><span style="font-size:14px;">🔑</span> Primary Key</div>
+</div>
+
+<div id="diagram-wrapper">
+  <div id="diagram-grid"></div>
+  <svg id="svg-connectors"></svg>
+  <div id="tooltip" class="tooltip"></div>
+</div>
+
+<div class="actions">
+  <button class="primary" onclick="downloadPNG()">Download PNG</button>
+  <button onclick="downloadSVG()">Download SVG</button>
+  <button onclick="window.print()">Print / PDF</button>
+</div>
+
+<script>
+const COLORS = {
+  org: '#0969da', hr: '#2da44e', recruit: '#d08800',
+  attend: '#8250df', payroll: '#cf222e', perf: '#1b7c83',
+  training: '#7a5c00', audit: '#656d76'
+};
+const MODULES = {
+  departments: 'org', roles: 'org',
+  employees: 'hr',
+  job_postings: 'recruit', applications: 'recruit', interviews: 'recruit',
+  attendance: 'attend', leave_requests: 'attend',
+  salary_structures: 'payroll', payroll: 'payroll',
+  appraisal_cycles: 'perf', appraisals: 'perf', kpis: 'perf',
+  training_courses: 'training', enrollments: 'training', certifications: 'training',
+  audit_log: 'audit'
+};
+const MODULE_LABELS = {
+  org: 'Organization', hr: 'Core HR', recruit: 'Recruitment',
+  attend: 'Attendance & Leave', payroll: 'Payroll',
+  perf: 'Performance', training: 'Training', audit: 'Audit'
+};
+
+// Table definitions
+const TABLES = [
+  { name: 'departments', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'name', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'description', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'manager_id', type:'int', nullable:true, default:null, fk:'employees.id' },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' },
+    { name:'updated_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'roles', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'title', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'description', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'department_id', type:'int', nullable:false, default:null, fk:'departments.id' },
+    { name:'salary_min', type:'float', nullable:true, default:null },
+    { name:'salary_max', type:'float', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'employees', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'employee_code', type:'nvarchar(20)', nullable:false, default:null },
+    { name:'first_name', type:'nvarchar(100)', nullable:false, default:null },
+    { name:'last_name', type:'nvarchar(100)', nullable:false, default:null },
+    { name:'email', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'phone', type:'nvarchar(20)', nullable:true, default:null },
+    { name:'hire_date', type:'date', nullable:false, default:null },
+    { name:'department_id', type:'int', nullable:false, default:null, fk:'departments.id' },
+    { name:'role_id', type:'int', nullable:false, default:null, fk:'roles.id' },
+    { name:'manager_id', type:'int', nullable:true, default:null, fk:'employees.id' },
+    { name:'salary', type:'float', nullable:false, default:'0' },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'active'" },
+    { name:'photo', type:'nvarchar(500)', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' },
+    { name:'updated_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'job_postings', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'title', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'description', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'department_id', type:'int', nullable:false, default:null, fk:'departments.id' },
+    { name:'role_id', type:'int', nullable:true, default:null, fk:'roles.id' },
+    { name:'requirements', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'location', type:'nvarchar(255)', nullable:true, default:null },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'open'" },
+    { name:'posted_date', type:'date', nullable:false, default:'CAST(GETDATE() AS DATE)' },
+    { name:'closing_date', type:'date', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'applications', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'job_posting_id', type:'int', nullable:false, default:null, fk:'job_postings.id' },
+    { name:'candidate_name', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'candidate_email', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'candidate_phone', type:'nvarchar(20)', nullable:true, default:null },
+    { name:'resume_text', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'submitted'" },
+    { name:'applied_date', type:'date', nullable:false, default:'CAST(GETDATE() AS DATE)' },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'interviews', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'application_id', type:'int', nullable:false, default:null, fk:'applications.id' },
+    { name:'interviewer_id', type:'int', nullable:true, default:null, fk:'employees.id' },
+    { name:'interview_date', type:'datetime2', nullable:false, default:null },
+    { name:'mode', type:'nvarchar(20)', nullable:true, default:"'in_person'" },
+    { name:'feedback', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'rating', type:'int', nullable:true, default:null },
+    { name:'result', type:'nvarchar(10)', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'attendance', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'employee_id', type:'int', nullable:false, default:null, fk:'employees.id' },
+    { name:'date', type:'date', nullable:false, default:null },
+    { name:'check_in', type:'time', nullable:true, default:null },
+    { name:'check_out', type:'time', nullable:true, default:null },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'present'" },
+    { name:'notes', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'leave_requests', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'employee_id', type:'int', nullable:false, default:null, fk:'employees.id' },
+    { name:'leave_type', type:'nvarchar(20)', nullable:false, default:null },
+    { name:'start_date', type:'date', nullable:false, default:null },
+    { name:'end_date', type:'date', nullable:false, default:null },
+    { name:'reason', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'pending'" },
+    { name:'approved_by', type:'int', nullable:true, default:null, fk:'employees.id' },
+    { name:'approved_at', type:'datetime2', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'salary_structures', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'name', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'basic_percent', type:'float', nullable:false, default:'40' },
+    { name:'hra_percent', type:'float', nullable:false, default:'20' },
+    { name:'da_percent', type:'float', nullable:false, default:'10' },
+    { name:'travel_allowance', type:'float', nullable:true, default:'0' },
+    { name:'medical_allowance', type:'float', nullable:true, default:'0' },
+    { name:'other_allowances', type:'float', nullable:true, default:'0' },
+    { name:'deduction_percent', type:'float', nullable:false, default:'5' },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'payroll', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'employee_id', type:'int', nullable:false, default:null, fk:'employees.id' },
+    { name:'month', type:'int', nullable:false, default:null },
+    { name:'year', type:'int', nullable:false, default:null },
+    { name:'basic_pay', type:'float', nullable:false, default:null },
+    { name:'hra', type:'float', nullable:true, default:'0' },
+    { name:'da', type:'float', nullable:true, default:'0' },
+    { name:'travel_allowance', type:'float', nullable:true, default:'0' },
+    { name:'medical_allowance', type:'float', nullable:true, default:'0' },
+    { name:'other_allowances', type:'float', nullable:true, default:'0' },
+    { name:'total_allowances', type:'float', nullable:true, default:'0' },
+    { name:'deductions', type:'float', nullable:true, default:'0' },
+    { name:'gross_pay', type:'float', nullable:false, default:null },
+    { name:'net_pay', type:'float', nullable:false, default:null },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'generated'" },
+    { name:'generated_date', type:'date', nullable:false, default:'CAST(GETDATE() AS DATE)' },
+    { name:'paid_date', type:'date', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'appraisal_cycles', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'name', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'start_date', type:'date', nullable:false, default:null },
+    { name:'end_date', type:'date', nullable:false, default:null },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'planned'" },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'appraisals', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'employee_id', type:'int', nullable:false, default:null, fk:'employees.id' },
+    { name:'cycle_id', type:'int', nullable:false, default:null, fk:'appraisal_cycles.id' },
+    { name:'reviewer_id', type:'int', nullable:false, default:null, fk:'employees.id' },
+    { name:'overall_rating', type:'float', nullable:true, default:null },
+    { name:'comments', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'pending'" },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' },
+    { name:'updated_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'kpis', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'appraisal_id', type:'int', nullable:false, default:null, fk:'appraisals.id' },
+    { name:'kpi_name', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'kpi_weight', type:'float', nullable:false, default:'1.0' },
+    { name:'score', type:'float', nullable:true, default:null },
+    { name:'comments', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'training_courses', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'name', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'description', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'instructor', type:'nvarchar(255)', nullable:true, default:null },
+    { name:'duration_hours', type:'float', nullable:false, default:null },
+    { name:'max_participants', type:'int', nullable:true, default:'30' },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'active'" },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'enrollments', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'employee_id', type:'int', nullable:false, default:null, fk:'employees.id' },
+    { name:'course_id', type:'int', nullable:false, default:null, fk:'training_courses.id' },
+    { name:'enrollment_date', type:'date', nullable:false, default:'CAST(GETDATE() AS DATE)' },
+    { name:'completion_date', type:'date', nullable:true, default:null },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'enrolled'" },
+    { name:'score', type:'float', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'certifications', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'employee_id', type:'int', nullable:false, default:null, fk:'employees.id' },
+    { name:'name', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'issuing_authority', type:'nvarchar(255)', nullable:true, default:null },
+    { name:'issue_date', type:'date', nullable:false, default:null },
+    { name:'expiry_date', type:'date', nullable:true, default:null },
+    { name:'credential_url', type:'nvarchar(500)', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'audit_log', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'table_name', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'record_id', type:'int', nullable:false, default:null },
+    { name:'action', type:'nvarchar(20)', nullable:false, default:null },
+    { name:'old_values', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'new_values', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'changed_by', type:'nvarchar(255)', nullable:true, default:"'system'" },
+    { name:'changed_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]}
+];
+
+// Relationship definitions: [ from_table, from_col, to_table, to_col ]
+const RELS = [
+  ['roles', 'department_id', 'departments', 'id'],
+  ['employees', 'department_id', 'departments', 'id'],
+  ['employees', 'role_id', 'roles', 'id'],
+  ['employees', 'manager_id', 'employees', 'id'],
+  ['job_postings', 'department_id', 'departments', 'id'],
+  ['job_postings', 'role_id', 'roles', 'id'],
+  ['applications', 'job_posting_id', 'job_postings', 'id'],
+  ['interviews', 'application_id', 'applications', 'id'],
+  ['interviews', 'interviewer_id', 'employees', 'id'],
+  ['attendance', 'employee_id', 'employees', 'id'],
+  ['leave_requests', 'employee_id', 'employees', 'id'],
+  ['leave_requests', 'approved_by', 'employees', 'id'],
+  ['payroll', 'employee_id', 'employees', 'id'],
+  ['appraisals', 'employee_id', 'employees', 'id'],
+  ['appraisals', 'cycle_id', 'appraisal_cycles', 'id'],
+  ['appraisals', 'reviewer_id', 'employees', 'id'],
+  ['kpis', 'appraisal_id', 'appraisals', 'id'],
+  ['enrollments', 'employee_id', 'employees', 'id'],
+  ['enrollments', 'course_id', 'training_courses', 'id'],
+  ['certifications', 'employee_id', 'employees', 'id'],
+  ['departments', 'manager_id', 'employees', 'id']
+];
+
+// Layout grid positions: which grid cell each table occupies
+// Row x Col (0-indexed)
+const LAYOUT = {
+  departments:       [0, 0, 'org'],
+  roles:             [0, 1, 'org'],
+  employees:         [0, 2, 'hr'],
+  job_postings:      [1, 0, 'recruit'],
+  applications:      [1, 1, 'recruit'],
+  interviews:        [1, 2, 'recruit'],
+  attendance:        [2, 0, 'attend'],
+  leave_requests:    [2, 1, 'attend'],
+  salary_structures: [2, 2, 'payroll'],
+  payroll:           [3, 0, 'payroll'],
+  appraisal_cycles:  [3, 1, 'perf'],
+  appraisals:        [3, 2, 'perf'],
+  kpis:              [4, 0, 'perf'],
+  training_courses:  [4, 1, 'training'],
+  enrollments:       [4, 2, 'training'],
+  certifications:    [5, 0, 'training'],
+  audit_log:         [5, 1, 'audit']
+};
+
+function renderTable(tbl) {
+  const mod = MODULES[tbl.name] || 'org';
+  const colCount = tbl.cols.filter(c => !c.pk).length;
+  let html = `<div class="table-box module-${mod}" data-table="${tbl.name}">`;
+  html += `<div class="table-header">📋 ${tbl.name} <span class="table-badge">${tbl.cols.length} cols</span></div>`;
+  for (const c of tbl.cols) {
+    let icon = '';
+    if (c.pk) icon = '<span title="Primary Key">🔑</span>';
+    else if (c.fk) icon = '<span title="Foreign Key">🔗</span>';
+    else icon = '<span style="color:#ccc">·</span>';
+    const nullable = c.nullable ? '<span class="col-null">NULL</span>' : '<span class="col-null" style="color:#cf222e;font-weight:500;">NOT NULL</span>';
+    const def = c.default ? `<span class="col-default">[${c.default}]</span>` : '';
+    const fkRef = c.fk ? `<span class="col-fkref">→ ${c.fk}</span>` : '';
+    html += `<div class="col-row" data-table="${tbl.name}" data-col="${c.name}">
+      <span class="col-icon">${icon}</span>
+      <span class="col-name">${c.name}</span>
+      <span class="col-type">${c.type}</span>
+      ${nullable}
+      ${def}
+      ${fkRef}
+    </div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderAll() {
+  const grid = document.getElementById('diagram-grid');
+  let maxRow = 0, maxCol = 0;
+  for (const t of TABLES) {
+    if (LAYOUT[t.name]) {
+      maxRow = Math.max(maxRow, LAYOUT[t.name][0]);
+      maxCol = Math.max(maxCol, LAYOUT[t.name][1]);
+    }
+  }
+  const gridArr = [];
+  for (let r = 0; r <= maxRow; r++) {
+    gridArr[r] = [];
+    for (let c = 0; c <= maxCol; c++) {
+      gridArr[r][c] = '';
+    }
+  }
+  for (const t of TABLES) {
+    if (LAYOUT[t.name]) {
+      const [r, c] = LAYOUT[t.name];
+      gridArr[r][c] = renderTable(t);
+    }
+  }
+  grid.style.gridTemplateColumns = `repeat(${maxCol+1}, 1fr)`;
+  grid.innerHTML = '';
+  for (let r = 0; r <= maxRow; r++) {
+    for (let c = 0; c <= maxCol; c++) {
+      const cell = document.createElement('div');
+      cell.style.gridRow = `${r+1}`;
+      cell.style.gridColumn = `${c+1}`;
+      cell.innerHTML = gridArr[r][c];
+      grid.appendChild(cell);
+    }
+  }
+}
+
+function getColCenter(tableName, colName) {
+  const el = document.querySelector(`.col-row[data-table="${tableName}"][data-col="${colName}"]`);
+  if (!el) return null;
+  const wrapper = document.getElementById('diagram-wrapper');
+  const wrapRect = wrapper.getBoundingClientRect();
+  const rect = el.getBoundingClientRect();
+  return {
+    x: rect.left + rect.width / 2 - wrapRect.left,
+    y: rect.top + rect.height / 2 - wrapRect.top
+  };
+}
+
+function getColRight(tableName, colName) {
+  const el = document.querySelector(`.col-row[data-table="${tableName}"][data-col="${colName}"]`);
+  if (!el) return null;
+  const wrapper = document.getElementById('diagram-wrapper');
+  const wrapRect = wrapper.getBoundingClientRect();
+  const rect = el.getBoundingClientRect();
+  return {
+    x: rect.right - wrapRect.left,
+    y: rect.top + rect.height / 2 - wrapRect.top
+  };
+}
+
+function getColLeft(tableName, colName) {
+  const el = document.querySelector(`.col-row[data-table="${tableName}"][data-col="${colName}"]`);
+  if (!el) return null;
+  const wrapper = document.getElementById('diagram-wrapper');
+  const wrapRect = wrapper.getBoundingClientRect();
+  const rect = el.getBoundingClientRect();
+  return {
+    x: rect.left - wrapRect.left,
+    y: rect.top + rect.height / 2 - wrapRect.top
+  };
+}
+
+function drawConnectors() {
+  const svg = document.getElementById('svg-connectors');
+  const wrapper = document.getElementById('diagram-wrapper');
+  svg.innerHTML = '';
+  const wRect = wrapper.getBoundingClientRect();
+  svg.setAttribute('width', wrapper.scrollWidth);
+  svg.setAttribute('height', wrapper.scrollHeight);
+  svg.style.width = wrapper.scrollWidth + 'px';
+  svg.style.height = wrapper.scrollHeight + 'px';
+
+  const tooltip = document.getElementById('tooltip');
+
+  for (const rel of RELS) {
+    const [fromTbl, fromCol, toTbl, toCol] = rel;
+    // FK column (from) -> PK column (to)
+    const fromBox = document.querySelector(`.table-box[data-table="${fromTbl}"]`);
+    const toBox = document.querySelector(`.table-box[data-table="${toTbl}"]`);
+    if (!fromBox || !toBox) continue;
+    const fromRect = fromBox.getBoundingClientRect();
+    const toRect = toBox.getBoundingClientRect();
+
+    // Determine which side to connect based on relative positions
+    const fromCenter = { x: fromRect.left + fromRect.width/2 - wRect.left, y: fromRect.top + fromRect.height/2 - wRect.top };
+    const toCenter = { x: toRect.left + toRect.width/2 - wRect.left, y: toRect.top + toRect.height/2 - wRect.top };
+
+    const fromPt = getColRight(fromTbl, fromCol) || getColCenter(fromTbl, fromCol);
+    const toPt = getColLeft(toTbl, toCol) || getColCenter(toTbl, toCol);
+    if (!fromPt || !toPt) continue;
+
+    const dx = toPt.x - fromPt.x;
+    const dy = toPt.y - fromPt.y;
+
+    // Bezier curve control points
+    const cpOffset = Math.min(Math.abs(dx) * 0.5, 80);
+    let d;
+    if (Math.abs(dx) > 20) {
+      d = `M ${fromPt.x} ${fromPt.y} C ${fromPt.x + cpOffset} ${fromPt.y}, ${toPt.x - cpOffset} ${toPt.y}, ${toPt.x} ${toPt.y}`;
+    } else {
+      // Same column, use vertical routing
+      const midY = (fromPt.y + toPt.y) / 2;
+      const sideOffset = 40;
+      d = `M ${fromPt.x} ${fromPt.y} C ${fromPt.x + sideOffset} ${fromPt.y}, ${toPt.x + sideOffset} ${toPt.y}, ${toPt.x} ${toPt.y}`;
+    }
+
+    const mod = MODULES[fromTbl] || 'org';
+    const color = COLORS[mod] || '#0969da';
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', color);
+    path.setAttribute('stroke-width', '1.8');
+    path.setAttribute('opacity', '0.6');
+    path.setAttribute('stroke-linecap', 'round');
+    path.dataset.from = `${fromTbl}.${fromCol}`;
+    path.dataset.to = `${toTbl}.${toCol}`;
+
+    // FK endpoint dot (circle)
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', fromPt.x);
+    circle.setAttribute('cy', fromPt.y);
+    circle.setAttribute('r', '3.5');
+    circle.setAttribute('fill', color);
+    circle.setAttribute('opacity', '0.7');
+
+    // Key-like endpoint at PK side
+    const keyCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    keyCircle.setAttribute('cx', toPt.x);
+    keyCircle.setAttribute('cy', toPt.y);
+    keyCircle.setAttribute('r', '4');
+    keyCircle.setAttribute('fill', '#fff');
+    keyCircle.setAttribute('stroke', color);
+    keyCircle.setAttribute('stroke-width', '2');
+    keyCircle.setAttribute('opacity', '0.7');
+
+    const keyInner = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    keyInner.setAttribute('cx', toPt.x);
+    keyInner.setAttribute('cy', toPt.y);
+    keyInner.setAttribute('r', '1.5');
+    keyInner.setAttribute('fill', color);
+    keyInner.setAttribute('opacity', '0.7');
+
+    const showTooltip = (e) => {
+      tooltip.style.display = 'block';
+      tooltip.innerHTML = `<strong>${fromTbl}.${fromCol}</strong> (FK) → <strong>${toTbl}.${toCol}</strong> (PK)`;
+      const tw = tooltip.offsetWidth;
+      const th = tooltip.offsetHeight;
+      let tx = e.clientX - wRect.left - tw/2;
+      let ty = e.clientY - wRect.top - th - 12;
+      if (tx < 5) tx = 5;
+      if (ty < 5) ty = 5;
+      tooltip.style.left = tx + 'px';
+      tooltip.style.top = ty + 'px';
+    };
+    const hideTooltip = () => { tooltip.style.display = 'none'; };
+
+    [path, circle, keyCircle, keyInner].forEach(el => {
+      el.addEventListener('mouseenter', (e) => {
+        path.setAttribute('stroke-width', '3');
+        path.setAttribute('opacity', '1');
+        showTooltip(e);
+      });
+      el.addEventListener('mousemove', (e) => {
+        showTooltip(e);
+      });
+      el.addEventListener('mouseleave', () => {
+        path.setAttribute('stroke-width', '1.8');
+        path.setAttribute('opacity', '0.6');
+        hideTooltip();
+      });
+    });
+
+    svg.appendChild(path);
+    svg.appendChild(circle);
+    svg.appendChild(keyCircle);
+    svg.appendChild(keyInner);
+  }
+}
+
+function downloadSVG() {
+  const svgEl = document.getElementById('svg-connectors');
+  const grid = document.getElementById('diagram-grid');
+  const wrapper = document.getElementById('diagram-wrapper');
+
+  // Create a clone of the wrapper for capture
+  const clone = wrapper.cloneNode(true);
+  clone.style.overflow = 'visible';
+  clone.style.position = 'relative';
+  document.body.appendChild(clone);
+
+  // Re-render into clone
+  const cloneGrid = clone.querySelector('#diagram-grid');
+  const cloneSvg = clone.querySelector('#svg-connectors');
+  const cloneTooltip = clone.querySelector('#tooltip');
+  // Simplified: just capture the wrapper innerHTML
+  document.body.removeChild(clone);
+
+  // Use the wrapper's inner content for SVG
+  const serializer = new XMLSerializer();
+  const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${wrapper.scrollWidth}" height="${wrapper.scrollHeight}">
+    <foreignObject width="100%" height="100%">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="width:${wrapper.scrollWidth}px;height:${wrapper.scrollHeight}px;background:#fff;font-family:'Segoe UI',sans-serif;font-size:12px;">
+        ${grid.outerHTML}
+        ${serializer.serializeToString(svgEl)}
+      </div>
+    </foreignObject>
+  </svg>`;
+  const blob = new Blob([svgStr], {type:'image/svg+xml'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'hrms_database_diagram.svg'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function downloadPNG() {
+  // Use html2canvas if available, otherwise fallback
+  const wrapper = document.getElementById('diagram-wrapper');
+  if (typeof html2canvas !== 'undefined') {
+    html2canvas(wrapper, { scale: 2, backgroundColor: '#fff', useCORS: true }).then(canvas => {
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'hrms_database_diagram.png';
+      a.click();
+    });
+  } else {
+    // Fallback: use SVG download and tell user to convert
+    downloadSVG();
+    alert('PNG requires html2canvas library. SVG has been downloaded instead — open it in a browser and save as PNG, or use a converter.');
+  }
+}
+
+// Load html2canvas from CDN for PNG export
+const script = document.createElement('script');
+script.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+script.onload = () => { document.querySelector('button.primary').textContent = 'Download PNG'; };
+script.onerror = () => { document.querySelector('button.primary').textContent = 'Download PNG (offline)'; };
+document.head.appendChild(script);
+
+renderAll();
+// Wait for render then draw connectors
+setTimeout(drawConnectors, 100);
+window.addEventListener('resize', () => { setTimeout(drawConnectors, 200); });
+</script>
+</body>
+</html>

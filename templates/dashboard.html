@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-value">{{ metrics.total_active_employees or 0 }}</div>
+        <div class="metric-label">Active Employees</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value">{{ metrics.open_positions or 0 }}</div>
+        <div class="metric-label">Open Positions</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value">{{ metrics.pending_leaves or 0 }}</div>
+        <div class="metric-label">Pending Leaves</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value">{{ metrics.new_applications or 0 }}</div>
+        <div class="metric-label">New Applications</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value">{{ metrics.active_training_enrollments or 0 }}</div>
+        <div class="metric-label">Active Enrollments</div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-value">{{ metrics.pending_appraisals or 0 }}</div>
+        <div class="metric-label">Pending Appraisals</div>
+    </div>
+</div>
+
+<div class="grid-2col">
+    <div class="card">
+        <div class="card-header">
+            <h3>Employees by Department</h3>
+        </div>
+        <div class="card-body">
+            <canvas id="deptChart" height="200"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <h3>Salary Expenditure by Department</h3>
+        </div>
+        <div class="card-body">
+            <canvas id="salaryChart" height="200"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2col">
+    <div class="card">
+        <div class="card-header">
+            <h3>Recent Employees</h3>
+            <a href="{{ url_for('list_employees') }}" class="btn btn-sm">View All</a>
+        </div>
+        <div class="card-body p-0">
+            <table class="table">
+                <thead>
+                    <tr><th>Code</th><th>Name</th><th>Department</th><th>Role</th></tr>
+                </thead>
+                <tbody>
+                    {% for e in recent_employees %}
+                    <tr>
+                        <td>{{ e.employee_code }}</td>
+                        <td>{{ e.first_name }} {{ e.last_name }}</td>
+                        <td>{{ e.dept_name }}</td>
+                        <td>{{ e.role_title }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center">No employees found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <h3>Pending Leave Requests</h3>
+            <a href="{{ url_for('list_leaves') }}" class="btn btn-sm">View All</a>
+        </div>
+        <div class="card-body p-0">
+            <table class="table">
+                <thead>
+                    <tr><th>Employee</th><th>Type</th><th>Dates</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for l in pending_leaves %}
+                    <tr>
+                        <td>{{ l.emp_name }}</td>
+                        <td><span class="badge">{{ l.leave_type }}</span></td>
+                        <td>{{ l.start_date }} to {{ l.end_date }}</td>
+                        <td>
+                            <a href="{{ url_for('approve_leave', id=l.id) }}" class="btn btn-sm btn-success">Approve</a>
+                            <a href="{{ url_for('reject_leave', id=l.id) }}" class="btn btn-sm btn-danger">Reject</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center">No pending leaves</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2col">
+    <div class="card">
+        <div class="card-header">
+            <h3>Open Positions</h3>
+            <a href="{{ url_for('list_job_postings') }}" class="btn btn-sm">View All</a>
+        </div>
+        <div class="card-body p-0">
+            <table class="table">
+                <thead>
+                    <tr><th>Title</th><th>Department</th><th>Applications</th><th>Closing</th></tr>
+                </thead>
+                <tbody>
+                    {% for p in open_positions %}
+                    <tr>
+                        <td>{{ p.title }}</td>
+                        <td>{{ p.department }}</td>
+                        <td>{{ p.applications_count }}</td>
+                        <td>{{ p.closing_date or 'N/A' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center">No open positions</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <h3>Today's Attendance</h3>
+            <a href="{{ url_for('list_attendance') }}" class="btn btn-sm">View All</a>
+        </div>
+        <div class="card-body p-0">
+            <table class="table">
+                <thead>
+                    <tr><th>Employee</th><th>Check In</th><th>Check Out</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for a in attendance_today %}
+                    <tr>
+                        <td>{{ a.emp_name }}</td>
+                        <td>{{ a.check_in or '--' }}</td>
+                        <td>{{ a.check_out or '--' }}</td>
+                        <td><span class="badge badge-{{ a.status }}">{{ a.status }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center">No attendance records today</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block header_actions %}
+<a href="{{ url_for('init_database') }}" class="btn btn-sm btn-outline">Reset Database</a>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const deptLabels = {{ dept_counts | map(attribute='department') | list | tojson }};
+const deptCounts = {{ dept_counts | map(attribute='employee_count') | list | tojson }};
+const salaryLabels = {{ dept_salary | map(attribute='name') | list | tojson }};
+const salaryData = {{ dept_salary | map(attribute='total_salary_expenditure') | list | tojson }};
+
+new Chart(document.getElementById('deptChart'), {
+    type: 'bar',
+    data: {
+        labels: deptLabels,
+        datasets: [{
+            label: 'Employees',
+            data: deptCounts,
+            backgroundColor: '#4f46e5'
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('salaryChart'), {
+    type: 'doughnut',
+    data: {
+        labels: salaryLabels,
+        datasets: [{
+            data: salaryData,
+            backgroundColor: ['#4f46e5', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6']
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

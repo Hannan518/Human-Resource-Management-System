@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block page_title %}{{ 'Edit' if role else 'Add' }} Role{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="POST" class="form">
+            <div class="form-group">
+                <label>Role Title</label>
+                <input type="text" name="title" value="{{ role.title if role else '' }}" required class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Department</label>
+                <select name="department_id" required class="form-control">
+                    <option value="">Select Department</option>
+                    {% for d in departments %}
+                    <option value="{{ d.id }}" {{ 'selected' if role and role.department_id == d.id }}>{{ d.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" class="form-control" rows="2">{{ role.description if role else '' }}</textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Min Salary</label>
+                    <input type="number" step="0.01" name="salary_min" value="{{ role.salary_min if role else '' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Max Salary</label>
+                    <input type="number" step="0.01" name="salary_max" value="{{ role.salary_max if role else '' }}" class="form-control">
+                </div>
+            </div>
+            <div class="form-actions">
+                <a href="{{ url_for('list_roles') }}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn">{{ 'Update' if role else 'Create' }}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

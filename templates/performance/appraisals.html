@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block page_title %}Appraisals{% endblock %}
+{% block header_actions %}
+<a href="{{ url_for('create_appraisal') }}" class="btn">+ New Appraisal</a>
+{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-toolbar">
+            <input type="text" class="form-control table-search" placeholder="Search appraisals...">
+        </div>
+        <table class="table">
+            <thead>
+                <tr><th>Employee</th><th>Cycle</th><th>Reviewer</th><th>Rating</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for a in appraisals %}
+                <tr>
+                    <td>{{ a.emp_name }}</td>
+                    <td>{{ a.cycle_name }}</td>
+                    <td>{{ a.reviewer_name }}</td>
+                    <td>{{ a.overall_rating or '--' }}/5</td>
+                    <td><span class="badge badge-{{ a.status }}">{{ a.status }}</span></td>
+                    <td><a href="{{ url_for('edit_appraisal', id=a.id) }}" class="btn btn-sm">Review</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center">No appraisals found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

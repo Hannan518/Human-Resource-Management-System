@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block page_title %}Departments{% endblock %}
+{% block header_actions %}
+<a href="{{ url_for('create_department') }}" class="btn">+ Add Department</a>
+{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-toolbar">
+            <input type="text" class="form-control table-search" placeholder="Search departments...">
+        </div>
+        <table class="table">
+            <thead>
+                <tr><th>Name</th><th>Description</th><th>Manager</th><th>Employees</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for d in departments %}
+                <tr>
+                    <td><strong>{{ d.name }}</strong></td>
+                    <td>{{ d.description or '--' }}</td>
+                    <td>{{ d.manager_name or '--' }}</td>
+                    <td>{{ d.emp_count }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('edit_department', id=d.id) }}" class="btn btn-sm">Edit</a>
+                        <a href="{{ url_for('delete_department', id=d.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this department?')">Delete</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center">No departments found. <a href="{{ url_for('create_department') }}">Create one</a></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block page_title %}Payroll Records{% endblock %}
+{% block header_actions %}
+<a href="{{ url_for('create_payroll') }}" class="btn">+ Add Record</a>
+{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('generate_all_payroll') }}" class="form-inline">
+            <span>Bulk generate payroll: </span>
+            <select name="month" class="form-control" style="width:auto;display:inline-block">
+                {% for m in range(1,13) %}
+                <option value="{{ m }}" {{ 'selected' if m == 1 }}>{{ m }}</option>
+                {% endfor %}
+            </select>
+            <select name="year" class="form-control" style="width:auto;display:inline-block">
+                {% for y in range(2024, 2027) %}
+                <option value="{{ y }}" {{ 'selected' if y == 2025 }}>{{ y }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm">Generate All</button>
+        </form>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-toolbar">
+            <input type="text" class="form-control table-search" placeholder="Search payroll records...">
+        </div>
+        <table class="table">
+            <thead>
+                <tr><th>Employee</th><th>Period</th><th>Gross</th><th>Deductions</th><th>Net</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for p in payrolls %}
+                <tr>
+                    <td>{{ p.emp_name }} ({{ p.employee_code }})</td>
+                    <td>{{ p.month }}/{{ p.year }}</td>
+                    <td>${{ "%.2f"|format(p.gross_pay) }}</td>
+                    <td>${{ "%.2f"|format(p.deductions) }}</td>
+                    <td><strong>${{ "%.2f"|format(p.net_pay) }}</strong></td>
+                    <td><span class="badge badge-{{ p.status }}">{{ p.status }}</span></td>
+                    <td class="actions">
+                        <a href="{{ url_for('edit_payroll', id=p.id) }}" class="btn btn-sm">Edit</a>
+                        {% if p.status == 'generated' %}
+                        <a href="{{ url_for('approve_payroll', id=p.id) }}" class="btn btn-sm btn-success">Approve</a>
+                        {% endif %}
+                        {% if p.status == 'approved' %}
+                        <a href="{{ url_for('mark_paid', id=p.id) }}" class="btn btn-sm btn-primary">Mark Paid</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center">No payroll records.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

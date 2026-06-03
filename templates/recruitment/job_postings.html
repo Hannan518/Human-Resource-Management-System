@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block page_title %}Job Postings{% endblock %}
+{% block header_actions %}
+<a href="{{ url_for('create_job_posting') }}" class="btn">+ New Posting</a>
+{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-toolbar">
+            <input type="text" class="form-control table-search" placeholder="Search job postings...">
+        </div>
+        <table class="table">
+            <thead>
+                <tr><th>Title</th><th>Department</th><th>Status</th><th>Posted</th><th>Closing</th><th>Applications</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for p in postings %}
+                <tr>
+                    <td><strong>{{ p.title }}</strong></td>
+                    <td>{{ p.dept_name }}</td>
+                    <td><span class="badge badge-{{ p.status }}">{{ p.status }}</span></td>
+                    <td>{{ p.posted_date }}</td>
+                    <td>{{ p.closing_date or 'N/A' }}</td>
+                    <td>{{ p.app_count }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('edit_job_posting', id=p.id) }}" class="btn btn-sm">Edit</a>
+                        <a href="{{ url_for('delete_job_posting', id=p.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">Delete</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center">No job postings.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block page_title %}Recruitment{% endblock %}
+{% block header_actions %}
+<a href="{{ url_for('create_job_posting') }}" class="btn">+ New Job Posting</a>
+{% endblock %}
+{% block content %}
+<div class="metrics-grid">
+    <div class="metric-card"><div class="metric-value">{{ postings | length }}</div><div class="metric-label">Open Positions</div></div>
+    <div class="metric-card"><div class="metric-value">{{ total.cnt or 0 }}</div><div class="metric-label">Total Applications</div></div>
+    <div class="metric-card"><div class="metric-value">{{ hired.cnt or 0 }}</div><div class="metric-label">Hired</div></div>
+</div>
+<div class="card">
+    <div class="card-header"><h3>Recruitment Modules</h3></div>
+    <div class="card-body">
+        <div class="grid-3col">
+            <a href="{{ url_for('list_job_postings') }}" class="module-card">Job Postings</a>
+            <a href="{{ url_for('list_applications') }}" class="module-card">Applications</a>
+            <a href="{{ url_for('list_interviews') }}" class="module-card">Interviews</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

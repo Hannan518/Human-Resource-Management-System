@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HRMS - Human Resource Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>HRMS</h2>
+                <span class="subtitle">v1.0</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('dashboard') }}" class="nav-item {{ 'active' if request.endpoint == 'dashboard' }}">Dashboard</a>
+
+                <div class="nav-group">
+                    <span class="nav-group-title">Organization</span>
+                    <a href="{{ url_for('list_departments') }}" class="nav-item {{ 'active' if request.endpoint and 'department' in request.endpoint }}">Departments</a>
+                    <a href="{{ url_for('list_roles') }}" class="nav-item {{ 'active' if request.endpoint and 'role' in request.endpoint }}">Roles</a>
+                </div>
+
+                <div class="nav-group">
+                    <span class="nav-group-title">Employees</span>
+                    <a href="{{ url_for('list_employees') }}" class="nav-item {{ 'active' if request.endpoint and 'employee' in request.endpoint }}">All Employees</a>
+                </div>
+
+                <div class="nav-group">
+                    <span class="nav-group-title">Recruitment</span>
+                    <a href="{{ url_for('recruitment_dashboard') }}" class="nav-item {{ 'active' if request.endpoint and 'recruitment' in request.endpoint }}">Overview</a>
+                    <a href="{{ url_for('list_job_postings') }}" class="nav-item">Job Postings</a>
+                    <a href="{{ url_for('list_applications') }}" class="nav-item">Applications</a>
+                    <a href="{{ url_for('list_interviews') }}" class="nav-item">Interviews</a>
+                </div>
+
+                <div class="nav-group">
+                    <span class="nav-group-title">Attendance & Leave</span>
+                    <a href="{{ url_for('list_attendance') }}" class="nav-item {{ 'active' if request.endpoint and 'attendance' in request.endpoint }}">Attendance</a>
+                    <a href="{{ url_for('list_leaves') }}" class="nav-item {{ 'active' if request.endpoint and 'leave' in request.endpoint }}">Leave Requests</a>
+                </div>
+
+                <div class="nav-group">
+                    <span class="nav-group-title">Payroll</span>
+                    <a href="{{ url_for('list_payroll') }}" class="nav-item {{ 'active' if request.endpoint and 'payroll' in request.endpoint }}">Payroll Records</a>
+                </div>
+
+                <div class="nav-group">
+                    <span class="nav-group-title">Performance</span>
+                    <a href="{{ url_for('performance_dashboard') }}" class="nav-item {{ 'active' if request.endpoint and 'performance' in request.endpoint }}">Overview</a>
+                    <a href="{{ url_for('list_cycles') }}" class="nav-item">Appraisal Cycles</a>
+                    <a href="{{ url_for('list_appraisals') }}" class="nav-item">Appraisals</a>
+                </div>
+
+                <div class="nav-group">
+                    <span class="nav-group-title">Training</span>
+                    <a href="{{ url_for('training_dashboard') }}" class="nav-item {{ 'active' if request.endpoint and 'training' in request.endpoint }}">Overview</a>
+                    <a href="{{ url_for('list_courses') }}" class="nav-item">Courses</a>
+                    <a href="{{ url_for('list_enrollments') }}" class="nav-item">Enrollments</a>
+                    <a href="{{ url_for('list_certifications') }}" class="nav-item">Certifications</a>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+                <div class="topbar-actions">
+                    <span style="margin-right: 15px; color: #666;">Admin: {{ session.get('admin_username', 'User') }}</span>
+                    <a href="{{ url_for('logout') }}" class="btn btn-sm" style="background: #dc3545; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none;">Logout</a>
+                    {% block header_actions %}{% endblock %}
+                </div>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <div class="content">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block page_title %}Leave Requests{% endblock %}
+{% block header_actions %}
+<a href="{{ url_for('create_leave') }}" class="btn">+ New Leave Request</a>
+{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-toolbar">
+            <input type="text" class="form-control table-search" placeholder="Search leave requests...">
+        </div>
+        <table class="table">
+            <thead>
+                <tr><th>Employee</th><th>Type</th><th>Start</th><th>End</th><th>Days</th><th>Status</th><th>Approved By</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for l in leaves %}
+                <tr>
+                    <td>{{ l.emp_name }}</td>
+                    <td><span class="badge">{{ l.leave_type }}</span></td>
+                    <td>{{ l.start_date }}</td>
+                    <td>{{ l.end_date }}</td>
+                    <td>{{ (l.end_date - l.start_date).days + 1 }}</td>
+                    <td><span class="badge badge-{{ l.status }}">{{ l.status }}</span></td>
+                    <td>{{ l.approver_name or '--' }}</td>
+                    <td class="actions">
+                        {% if l.status == 'pending' %}
+                        <a href="{{ url_for('approve_leave', id=l.id) }}" class="btn btn-sm btn-success">Approve</a>
+                        <a href="{{ url_for('reject_leave', id=l.id) }}" class="btn btn-sm btn-danger">Reject</a>
+                        {% endif %}
+                        <a href="{{ url_for('delete_leave', id=l.id) }}" class="btn btn-sm btn-outline" onclick="return confirm('Delete?')">Del</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center">No leave requests.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

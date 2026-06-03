@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block page_title %}Performance Management{% endblock %}
+{% block header_actions %}
+<a href="{{ url_for('create_cycle') }}" class="btn">+ New Cycle</a>
+{% endblock %}
+{% block content %}
+<div class="metrics-grid">
+    <div class="metric-card"><div class="metric-value">{{ cycles | length }}</div><div class="metric-label">Appraisal Cycles</div></div>
+    <div class="metric-card"><div class="metric-value">{{ cycles | selectattr('status', 'equalto', 'active') | list | length }}</div><div class="metric-label">Active Cycles</div></div>
+</div>
+<div class="grid-3col">
+    <a href="{{ url_for('list_cycles') }}" class="module-card">Appraisal Cycles</a>
+    <a href="{{ url_for('list_appraisals') }}" class="module-card">Appraisals & KPIs</a>
+</div>
+{% endblock %}

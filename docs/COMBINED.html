@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HRMS Database Documentation</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', -apple-system, sans-serif;
+  background: #f0f2f5;
+  color: #1a1a2e;
+}
+.page {
+  background: #fff;
+  padding: 30px;
+  min-height: 100vh;
+  page-break-after: always;
+  page-break-inside: avoid;
+  position: relative;
+  overflow: hidden;
+}
+.page:last-child { page-break-after: auto; }
+.page-header {
+  text-align: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #e0e0e0;
+}
+.page-header h1 { font-size: 28px; margin-bottom: 4px; }
+.page-header .subtitle { color: #666; font-size: 14px; }
+.page-header .page-label {
+  display: inline-block;
+  background: #0969da;
+  color: #fff;
+  padding: 2px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  text-align: center;
+}
+.cover h1 { font-size: 36px; margin-bottom: 12px; }
+.cover .subtitle { font-size: 18px; color: #666; margin-bottom: 40px; }
+.cover .meta { font-size: 14px; color: #999; }
+.cover .tech-stack {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.cover .tech-tag {
+  background: #f0f2f5;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.toc {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 40px 0;
+}
+.toc h2 { font-size: 24px; margin-bottom: 24px; text-align: center; }
+.toc-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 16px;
+}
+.toc-item .page-num { color: #0969da; font-weight: 600; }
+.toc-section {
+  margin-top: 24px;
+  padding-left: 20px;
+  border-left: 3px solid #0969da;
+}
+.toc-section h3 { font-size: 14px; color: #666; margin-bottom: 8px; }
+.toc-section .toc-item { font-size: 14px; }
+@media print {
+  body { background: #fff; }
+  .page { padding: 20px; min-height: auto; }
+  .no-print { display: none !important; }
+  .page-header { margin-bottom: 16px; padding-bottom: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Cover Page -->
+<div class="page cover">
+  <div class="page-label" style="margin-bottom: 20px;">HRMS</div>
+  <h1>Human Resource Management System</h1>
+  <p class="subtitle">Database Documentation &amp; Schema Diagrams</p>
+  <div class="tech-stack">
+    <span class="tech-tag">SQL Server</span>
+    <span class="tech-tag">Flask</span>
+    <span class="tech-tag">Python</span>
+    <span class="tech-tag">17 Tables</span>
+    <span class="tech-tag">8 Views</span>
+    <span class="tech-tag">9 Triggers</span>
+  </div>
+  <p class="meta" style="margin-top: 40px;">Generated on May 21, 2026</p>
+</div>
+
+<!-- Table of Contents -->
+<div class="page">
+  <div class="toc">
+    <h2>Table of Contents</h2>
+    <div class="toc-section">
+      <h3>Diagrams</h3>
+      <div class="toc-item"><span>Entity-Relationship Diagram (ERD)</span><span class="page-num">3</span></div>
+      <div class="toc-item"><span>Database Diagram (Physical Schema)</span><span class="page-num">4</span></div>
+    </div>
+    <div class="toc-section">
+      <h3>Schema Details</h3>
+      <div class="toc-item"><span>Organization</span><span class="page-num">5</span></div>
+      <div class="toc-item"><span>Core HR</span><span class="page-num">6</span></div>
+      <div class="toc-item"><span>Recruitment</span><span class="page-num">7</span></div>
+      <div class="toc-item"><span>Attendance &amp; Leave</span><span class="page-num">8</span></div>
+      <div class="toc-item"><span>Payroll</span><span class="page-num">9</span></div>
+      <div class="toc-item"><span>Performance</span><span class="page-num">10</span></div>
+      <div class="toc-item"><span>Training</span><span class="page-num">11</span></div>
+      <div class="toc-item"><span>Audit</span><span class="page-num">12</span></div>
+    </div>
+    <div class="toc-section">
+      <h3>Database Objects</h3>
+      <div class="toc-item"><span>Views</span><span class="page-num">13</span></div>
+      <div class="toc-item"><span>Triggers</span><span class="page-num">14</span></div>
+      <div class="toc-item"><span>Indexes</span><span class="page-num">15</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ERD Page -->
+<div class="page" id="erd-page">
+  <div class="page-header">
+    <span class="page-label">Page 3</span>
+    <h1>Entity-Relationship Diagram</h1>
+    <p class="subtitle">Conceptual view — 17 tables with crow's foot notation relationships</p>
+  </div>
+  <div id="erd-container" style="text-align:center;"></div>
+</div>
+
+<!-- Database Diagram Page -->
+<div class="page" id="db-diagram-page">
+  <div class="page-header">
+    <span class="page-label">Page 4</span>
+    <h1>Database Diagram</h1>
+    <p class="subtitle">Physical schema — All columns, types, keys &amp; foreign key relationships</p>
+  </div>
+  <div id="db-diagram-container"></div>
+</div>
+
+<!-- Schema Detail Pages -->
+<div class="page">
+  <div class="page-header">
+    <span class="page-label">Page 5</span>
+    <h1>Organization Module</h1>
+    <p class="subtitle">departments, roles</p>
+  </div>
+  <div id="schema-org"></div>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <span class="page-label">Page 6</span>
+    <h1>Core HR Module</h1>
+    <p class="subtitle">employees</p>
+  </div>
+  <div id="schema-hr"></div>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <span class="page-label">Page 7</span>
+    <h1>Recruitment Module</h1>
+    <p class="subtitle">job_postings, applications, interviews</p>
+  </div>
+  <div id="schema-recruit"></div>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <span class="page-label">Page 8</span>
+    <h1>Attendance &amp; Leave Module</h1>
+    <p class="subtitle">attendance, leave_requests</p>
+  </div>
+  <div id="schema-attend"></div>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <span class="page-label">Page 9</span>
+    <h1>Payroll Module</h1>
+    <p class="subtitle">salary_structures, payroll</p>
+  </div>
+  <div id="schema-payroll"></div>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <span class="page-label">Page 10</span>
+    <h1>Performance Module</h1>
+    <p class="subtitle">appraisal_cycles, appraisals, kpis</p>
+  </div>
+  <div id="schema-perf"></div>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <span class="page-label">Page 11</span>
+    <h1>Training Module</h1>
+    <p class="subtitle">training_courses, enrollments, certifications</p>
+  </div>
+  <div id="schema-training"></div>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <span class="page-label">Page 12</span>
+    <h1>Audit Module</h1>
+    <p class="subtitle">audit_log</p>
+  </div>
+  <div id="schema-audit"></div>
+</div>
+
+<!-- Views Page -->
+<div class="page">
+  <div class="page-header">
+    <span class="page-label">Page 13</span>
+    <h1>Database Views</h1>
+    <p class="subtitle">8 views for aggregated reporting</p>
+  </div>
+  <div id="views-container"></div>
+</div>
+
+<!-- Triggers Page -->
+<div class="page">
+  <div class="page-header">
+    <span class="page-label">Page 14</span>
+    <h1>Database Triggers</h1>
+    <p class="subtitle">9 triggers for automation &amp; audit</p>
+  </div>
+  <div id="triggers-container"></div>
+</div>
+
+<!-- Indexes Page -->
+<div class="page">
+  <div class="page-header">
+    <span class="page-label">Page 15</span>
+    <h1>Database Indexes</h1>
+    <p class="subtitle">25+ indexes for query optimization</p>
+  </div>
+  <div id="indexes-container"></div>
+</div>
+
+<script>
+// Common styles for schema tables
+const SCHEMA_STYLES = `
+<style>
+.schema-table {
+  background: #fff;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  font-size: 12px;
+}
+.schema-header {
+  padding: 8px 14px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.schema-cols { padding: 0; }
+.schema-col {
+  display: grid;
+  grid-template-columns: 100px 120px 80px 1fr;
+  padding: 5px 14px;
+  border-bottom: 1px solid #f0f0f0;
+  gap: 8px;
+  align-items: center;
+}
+.schema-col:last-child { border-bottom: none; }
+.schema-col:hover { background: #f6f8fa; }
+.col-name { font-weight: 500; font-family: 'Consolas', monospace; }
+.col-type { color: #656d76; font-family: 'Consolas', monospace; font-size: 11px; }
+.col-constraint { font-size: 10px; }
+.col-constraint.pk { color: #cf222e; font-weight: 600; }
+.col-constraint.fk { color: #0969da; }
+.col-constraint.nn { color: #cf222e; }
+.col-constraint.null { color: #999; }
+.col-default { color: #888; font-size: 10px; font-family: 'Consolas', monospace; }
+.col-fkref { color: #0969da; font-size: 10px; font-family: 'Consolas', monospace; }
+.schema-fks {
+  padding: 8px 14px;
+  background: #f6f8fa;
+  border-top: 1px solid #e0e0e0;
+  font-size: 11px;
+}
+.schema-fks strong { color: #0969da; }
+.view-block, .trigger-block, .index-block {
+  background: #f6f8fa;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.view-block h3, .trigger-block h3, .index-block h3 {
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: #1a1a2e;
+}
+.view-block code, .trigger-block code {
+  display: block;
+  background: #fff;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-family: 'Consolas', monospace;
+  white-space: pre-wrap;
+  border: 1px solid #e0e0e0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.trigger-block .trigger-desc {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 6px;
+}
+.index-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+.index-item {
+  background: #fff;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  padding: 10px;
+}
+.index-item .idx-name { font-weight: 600; font-size: 12px; color: #0969da; }
+.index-item .idx-cols { font-size: 11px; color: #666; margin-top: 4px; font-family: 'Consolas', monospace; }
+.index-item .idx-table { font-size: 10px; color: #999; margin-top: 2px; }
+</style>
+`;
+
+// Table data
+const TABLES = [
+  { name: 'departments', module: 'org', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'name', type:'nvarchar(255)', nullable:false, default:null, unique:true },
+    { name:'description', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'manager_id', type:'int', nullable:true, default:null, fk:'employees.id' },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' },
+    { name:'updated_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'roles', module: 'org', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'title', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'description', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'department_id', type:'int', nullable:false, default:null, fk:'departments.id' },
+    { name:'salary_min', type:'float', nullable:true, default:null },
+    { name:'salary_max', type:'float', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'employees', module: 'hr', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'employee_code', type:'nvarchar(20)', nullable:false, default:null, unique:true },
+    { name:'first_name', type:'nvarchar(100)', nullable:false, default:null },
+    { name:'last_name', type:'nvarchar(100)', nullable:false, default:null },
+    { name:'email', type:'nvarchar(255)', nullable:false, default:null, unique:true },
+    { name:'phone', type:'nvarchar(20)', nullable:true, default:null },
+    { name:'hire_date', type:'date', nullable:false, default:null },
+    { name:'department_id', type:'int', nullable:false, default:null, fk:'departments.id' },
+    { name:'role_id', type:'int', nullable:false, default:null, fk:'roles.id' },
+    { name:'manager_id', type:'int', nullable:true, default:null, fk:'employees.id' },
+    { name:'salary', type:'float', nullable:false, default:'0' },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'active'" },
+    { name:'photo', type:'nvarchar(500)', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' },
+    { name:'updated_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'job_postings', module: 'recruit', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'title', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'description', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'department_id', type:'int', nullable:false, default:null, fk:'departments.id' },
+    { name:'role_id', type:'int', nullable:true, default:null, fk:'roles.id' },
+    { name:'requirements', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'location', type:'nvarchar(255)', nullable:true, default:null },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'open'" },
+    { name:'posted_date', type:'date', nullable:false, default:'CAST(GETDATE() AS DATE)' },
+    { name:'closing_date', type:'date', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'applications', module: 'recruit', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'job_posting_id', type:'int', nullable:false, default:null, fk:'job_postings.id' },
+    { name:'candidate_name', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'candidate_email', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'candidate_phone', type:'nvarchar(20)', nullable:true, default:null },
+    { name:'resume_text', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'submitted'" },
+    { name:'applied_date', type:'date', nullable:false, default:'CAST(GETDATE() AS DATE)' },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'interviews', module: 'recruit', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'application_id', type:'int', nullable:false, default:null, fk:'applications.id', unique:true },
+    { name:'interviewer_id', type:'int', nullable:true, default:null, fk:'employees.id' },
+    { name:'interview_date', type:'datetime2', nullable:false, default:null },
+    { name:'mode', type:'nvarchar(20)', nullable:true, default:"'in_person'" },
+    { name:'feedback', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'rating', type:'int', nullable:true, default:null },
+    { name:'result', type:'nvarchar(10)', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'attendance', module: 'attend', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'employee_id', type:'int', nullable:false, default:null, fk:'employees.id' },
+    { name:'date', type:'date', nullable:false, default:null },
+    { name:'check_in', type:'time', nullable:true, default:null },
+    { name:'check_out', type:'time', nullable:true, default:null },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'present'" },
+    { name:'notes', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'leave_requests', module: 'attend', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'employee_id', type:'int', nullable:false, default:null, fk:'employees.id' },
+    { name:'leave_type', type:'nvarchar(20)', nullable:false, default:null },
+    { name:'start_date', type:'date', nullable:false, default:null },
+    { name:'end_date', type:'date', nullable:false, default:null },
+    { name:'reason', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'pending'" },
+    { name:'approved_by', type:'int', nullable:true, default:null, fk:'employees.id' },
+    { name:'approved_at', type:'datetime2', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'salary_structures', module: 'payroll', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'name', type:'nvarchar(255)', nullable:false, default:null, unique:true },
+    { name:'basic_percent', type:'float', nullable:false, default:'40' },
+    { name:'hra_percent', type:'float', nullable:false, default:'20' },
+    { name:'da_percent', type:'float', nullable:false, default:'10' },
+    { name:'travel_allowance', type:'float', nullable:true, default:'0' },
+    { name:'medical_allowance', type:'float', nullable:true, default:'0' },
+    { name:'other_allowances', type:'float', nullable:true, default:'0' },
+    { name:'deduction_percent', type:'float', nullable:false, default:'5' },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'payroll', module: 'payroll', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'employee_id', type:'int', nullable:false, default:null, fk:'employees.id' },
+    { name:'month', type:'int', nullable:false, default:null },
+    { name:'year', type:'int', nullable:false, default:null },
+    { name:'basic_pay', type:'float', nullable:false, default:null },
+    { name:'hra', type:'float', nullable:true, default:'0' },
+    { name:'da', type:'float', nullable:true, default:'0' },
+    { name:'travel_allowance', type:'float', nullable:true, default:'0' },
+    { name:'medical_allowance', type:'float', nullable:true, default:'0' },
+    { name:'other_allowances', type:'float', nullable:true, default:'0' },
+    { name:'total_allowances', type:'float', nullable:true, default:'0' },
+    { name:'deductions', type:'float', nullable:true, default:'0' },
+    { name:'gross_pay', type:'float', nullable:false, default:null },
+    { name:'net_pay', type:'float', nullable:false, default:null },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'generated'" },
+    { name:'generated_date', type:'date', nullable:false, default:'CAST(GETDATE() AS DATE)' },
+    { name:'paid_date', type:'date', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'appraisal_cycles', module: 'perf', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'name', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'start_date', type:'date', nullable:false, default:null },
+    { name:'end_date', type:'date', nullable:false, default:null },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'planned'" },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'appraisals', module: 'perf', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'employee_id', type:'int', nullable:false, default:null, fk:'employees.id' },
+    { name:'cycle_id', type:'int', nullable:false, default:null, fk:'appraisal_cycles.id' },
+    { name:'reviewer_id', type:'int', nullable:false, default:null, fk:'employees.id' },
+    { name:'overall_rating', type:'float', nullable:true, default:null },
+    { name:'comments', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'pending'" },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' },
+    { name:'updated_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'kpis', module: 'perf', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'appraisal_id', type:'int', nullable:false, default:null, fk:'appraisals.id' },
+    { name:'kpi_name', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'kpi_weight', type:'float', nullable:false, default:'1.0' },
+    { name:'score', type:'float', nullable:true, default:null },
+    { name:'comments', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'training_courses', module: 'training', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'name', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'description', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'instructor', type:'nvarchar(255)', nullable:true, default:null },
+    { name:'duration_hours', type:'float', nullable:false, default:null },
+    { name:'max_participants', type:'int', nullable:true, default:'30' },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'active'" },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'enrollments', module: 'training', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'employee_id', type:'int', nullable:false, default:null, fk:'employees.id' },
+    { name:'course_id', type:'int', nullable:false, default:null, fk:'training_courses.id' },
+    { name:'enrollment_date', type:'date', nullable:false, default:'CAST(GETDATE() AS DATE)' },
+    { name:'completion_date', type:'date', nullable:true, default:null },
+    { name:'status', type:'nvarchar(20)', nullable:false, default:"'enrolled'" },
+    { name:'score', type:'float', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'certifications', module: 'training', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'employee_id', type:'int', nullable:false, default:null, fk:'employees.id' },
+    { name:'name', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'issuing_authority', type:'nvarchar(255)', nullable:true, default:null },
+    { name:'issue_date', type:'date', nullable:false, default:null },
+    { name:'expiry_date', type:'date', nullable:true, default:null },
+    { name:'credential_url', type:'nvarchar(500)', nullable:true, default:null },
+    { name:'created_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]},
+  { name: 'audit_log', module: 'audit', cols: [
+    { name:'id', type:'int', pk:true, nullable:false, default:'IDENTITY(1,1)' },
+    { name:'table_name', type:'nvarchar(255)', nullable:false, default:null },
+    { name:'record_id', type:'int', nullable:false, default:null },
+    { name:'action', type:'nvarchar(20)', nullable:false, default:null },
+    { name:'old_values', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'new_values', type:'nvarchar(MAX)', nullable:true, default:null },
+    { name:'changed_by', type:'nvarchar(255)', nullable:true, default:"'system'" },
+    { name:'changed_at', type:'datetime2', nullable:true, default:'GETDATE()' }
+  ]}
+];
+
+const MODULE_COLORS = {
+  org: '#0969da', hr: '#2da44e', recruit: '#d08800',
+  attend: '#8250df', payroll: '#cf222e', perf: '#1b7c83',
+  training: '#7a5c00', audit: '#656d76'
+};
+
+function renderSchemaTable(tbl) {
+  const color = MODULE_COLORS[tbl.module] || '#656d76';
+  let html = `<div class="schema-table">`;
+  html += `<div class="schema-header" style="background:${color}">📋 ${tbl.name} <span style="font-size:11px;opacity:0.8;margin-left:auto;">${tbl.cols.length} columns</span></div>`;
+  html += `<div class="schema-cols">`;
+  for (const c of tbl.cols) {
+    let constraints = [];
+    if (c.pk) constraints.push('<span class="pk">PK</span>');
+    if (c.fk) constraints.push(`<span class="fk">FK → ${c.fk}</span>`);
+    if (c.unique && !c.pk) constraints.push('<span class="fk">UNIQUE</span>');
+    const nullClass = c.nullable ? 'null' : 'nn';
+    const nullText = c.nullable ? 'NULL' : 'NOT NULL';
+    const def = c.default ? `<span class="col-default">[${c.default}]</span>` : '';
+    html += `<div class="schema-col">
+      <span class="col-name">${c.name}</span>
+      <span class="col-type">${c.type}</span>
+      <span class="col-constraint ${nullClass}">${nullText}</span>
+      <span>${constraints.join(' ')} ${def}</span>
+    </div>`;
+  }
+  html += `</div>`;
+  // FK summary
+  const fks = tbl.cols.filter(c => c.fk);
+  if (fks.length > 0) {
+    html += `<div class="schema-fks"><strong>Foreign Keys:</strong> ${fks.map(f => `${f.name} → ${f.fk}`).join(', ')}</div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function renderSchemaGroup(module, containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const tables = TABLES.filter(t => t.module === module);
+  container.innerHTML = SCHEMA_STYLES + tables.map(t => renderSchemaTable(t)).join('');
+}
+
+// Render all schema groups
+renderSchemaGroup('org', 'schema-org');
+renderSchemaGroup('hr', 'schema-hr');
+renderSchemaGroup('recruit', 'schema-recruit');
+renderSchemaGroup('attend', 'schema-attend');
+renderSchemaGroup('payroll', 'schema-payroll');
+renderSchemaGroup('perf', 'schema-perf');
+renderSchemaGroup('training', 'schema-training');
+renderSchemaGroup('audit', 'schema-audit');
+
+// Views data
+const VIEWS = [
+  { name: 'v_employee_count_by_dept', desc: 'Employee count per department (active only)' },
+  { name: 'v_monthly_attendance', desc: 'Monthly attendance summary per employee (present/absent/late/half_day)' },
+  { name: 'v_payroll_summary', desc: 'Payroll totals by department per month (gross/deductions/net)' },
+  { name: 'v_open_positions', desc: 'Open job postings with application counts' },
+  { name: 'v_leave_balance', desc: 'Leave days taken per employee per leave type' },
+  { name: 'v_dashboard_metrics', desc: 'Dashboard KPIs: active employees, open positions, pending leaves, etc.' },
+  { name: 'v_dept_salary_expenditure', desc: 'Department-wise salary totals and averages' },
+  { name: 'v_training_stats', desc: 'Training course completion rates' }
+];
+
+const viewsContainer = document.getElementById('views-container');
+viewsContainer.innerHTML = SCHEMA_STYLES + VIEWS.map(v => `
+  <div class="view-block">
+    <h3>📊 ${v.name}</h3>
+    <p style="font-size:12px;color:#666;margin-bottom:6px;">${v.desc}</p>
+  </div>
+`).join('');
+
+// Triggers data
+const TRIGGERS = [
+  { name: 'trg_employees_update', desc: 'Auto-update updated_at on employee changes', table: 'employees', event: 'AFTER UPDATE' },
+  { name: 'trg_departments_update', desc: 'Auto-update updated_at on department changes', table: 'departments', event: 'AFTER UPDATE' },
+  { name: 'trg_appraisals_update', desc: 'Auto-update updated_at on appraisal changes', table: 'appraisals', event: 'AFTER UPDATE' },
+  { name: 'trg_audit_employee_insert', desc: 'Log new employee inserts to audit_log', table: 'employees', event: 'AFTER INSERT' },
+  { name: 'trg_audit_employee_update', desc: 'Log employee salary/status/department/role changes', table: 'employees', event: 'AFTER UPDATE' },
+  { name: 'trg_audit_employee_delete', desc: 'Log employee deletions to audit_log', table: 'employees', event: 'AFTER DELETE' },
+  { name: 'trg_employee_generate_code', desc: 'Auto-generate EMP0001 style employee_code if NULL', table: 'employees', event: 'INSTEAD OF INSERT' },
+  { name: 'trg_leave_no_overlap', desc: 'Prevent overlapping leave requests for same employee', table: 'leave_requests', event: 'AFTER INSERT' },
+  { name: 'trg_application_hired_on_interview', desc: 'Auto-mark application as hired when interview passes', table: 'interviews', event: 'AFTER UPDATE' }
+];
+
+const triggersContainer = document.getElementById('triggers-container');
+triggersContainer.innerHTML = SCHEMA_STYLES + TRIGGERS.map(t => `
+  <div class="trigger-block">
+    <h3>⚡ ${t.name}</h3>
+    <p class="trigger-desc">${t.desc}</p>
+    <p style="font-size:11px;color:#999;">Table: <strong>${t.table}</strong> | Event: <strong>${t.event}</strong></p>
+  </div>
+`).join('');
+
+// Indexes data
+const INDEXES = [
+  { name: 'idx_employees_department', table: 'employees', cols: 'department_id' },
+  { name: 'idx_employees_role', table: 'employees', cols: 'role_id' },
+  { name: 'idx_employees_manager', table: 'employees', cols: 'manager_id' },
+  { name: 'idx_employees_status', table: 'employees', cols: 'status' },
+  { name: 'idx_employees_hire_date', table: 'employees', cols: 'hire_date' },
+  { name: 'idx_attendance_employee', table: 'attendance', cols: 'employee_id' },
+  { name: 'idx_attendance_date', table: 'attendance', cols: 'date' },
+  { name: 'idx_attendance_emp_date', table: 'attendance', cols: 'employee_id, date' },
+  { name: 'idx_attendance_status', table: 'attendance', cols: 'status' },
+  { name: 'idx_leave_employee', table: 'leave_requests', cols: 'employee_id' },
+  { name: 'idx_leave_status', table: 'leave_requests', cols: 'status' },
+  { name: 'idx_leave_dates', table: 'leave_requests', cols: 'start_date, end_date' },
+  { name: 'idx_payroll_employee', table: 'payroll', cols: 'employee_id' },
+  { name: 'idx_payroll_month_year', table: 'payroll', cols: 'month, year' },
+  { name: 'idx_payroll_status', table: 'payroll', cols: 'status' },
+  { name: 'idx_job_postings_status', table: 'job_postings', cols: 'status' },
+  { name: 'idx_job_postings_department', table: 'job_postings', cols: 'department_id' },
+  { name: 'idx_applications_job', table: 'applications', cols: 'job_posting_id' },
+  { name: 'idx_applications_status', table: 'applications', cols: 'status' },
+  { name: 'idx_interviews_application', table: 'interviews', cols: 'application_id' },
+  { name: 'idx_appraisals_employee', table: 'appraisals', cols: 'employee_id' },
+  { name: 'idx_appraisals_cycle', table: 'appraisals', cols: 'cycle_id' },
+  { name: 'idx_appraisals_status', table: 'appraisals', cols: 'status' },
+  { name: 'idx_kpis_appraisal', table: 'kpis', cols: 'appraisal_id' },
+  { name: 'idx_enrollments_employee', table: 'enrollments', cols: 'employee_id' },
+  { name: 'idx_enrollments_course', table: 'enrollments', cols: 'course_id' },
+  { name: 'idx_enrollments_status', table: 'enrollments', cols: 'status' },
+  { name: 'idx_certifications_employee', table: 'certifications', cols: 'employee_id' },
+  { name: 'idx_audit_table', table: 'audit_log', cols: 'table_name' },
+  { name: 'idx_audit_time', table: 'audit_log', cols: 'changed_at' }
+];
+
+const indexesContainer = document.getElementById('indexes-container');
+indexesContainer.innerHTML = SCHEMA_STYLES + `<div class="index-grid">${INDEXES.map(i => `
+  <div class="index-item">
+    <div class="idx-name">${i.name}</div>
+    <div class="idx-cols">(${i.cols})</div>
+    <div class="idx-table">Table: ${i.table}</div>
+  </div>
+`).join('')}</div>`;
+
+// ERD rendering with Mermaid
+const erdDiagram = `erDiagram
+    departments {
+        int id PK
+        nvarchar name "UNIQUE"
+        nvarchar description
+        int manager_id FK
+        datetime2 created_at
+        datetime2 updated_at
+    }
+    roles {
+        int id PK
+        nvarchar title
+        nvarchar description
+        int department_id FK
+        float salary_min
+        float salary_max
+        datetime2 created_at
+    }
+    employees {
+        int id PK
+        nvarchar employee_code "UNIQUE"
+        nvarchar first_name
+        nvarchar last_name
+        nvarchar email "UNIQUE"
+        nvarchar phone
+        date hire_date
+        int department_id FK
+        int role_id FK
+        int manager_id FK
+        float salary
+        nvarchar status
+        nvarchar photo
+        datetime2 created_at
+        datetime2 updated_at
+    }
+    job_postings {
+        int id PK
+        nvarchar title
+        nvarchar description
+        int department_id FK
+        int role_id FK
+        nvarchar requirements
+        nvarchar location
+        nvarchar status
+        date posted_date
+        date closing_date
+        datetime2 created_at
+    }
+    applications {
+        int id PK
+        int job_posting_id FK
+        nvarchar candidate_name
+        nvarchar candidate_email
+        nvarchar candidate_phone
+        nvarchar resume_text
+        nvarchar status
+        date applied_date
+        datetime2 created_at
+    }
+    interviews {
+        int id PK
+        int application_id FK "UNIQUE"
+        int interviewer_id FK
+        datetime2 interview_date
+        nvarchar mode
+        nvarchar feedback
+        int rating
+        nvarchar result
+        datetime2 created_at
+    }
+    attendance {
+        int id PK
+        int employee_id FK
+        date date
+        time check_in
+        time check_out
+        nvarchar status
+        nvarchar notes
+        datetime2 created_at
+    }
+    leave_requests {
+        int id PK
+        int employee_id FK
+        nvarchar leave_type
+        date start_date
+        date end_date
+        nvarchar reason
+        nvarchar status
+        int approved_by FK
+        datetime2 approved_at
+        datetime2 created_at
+    }
+    salary_structures {
+        int id PK
+        nvarchar name "UNIQUE"
+        float basic_percent
+        float hra_percent
+        float da_percent
+        float travel_allowance
+        float medical_allowance
+        float other_allowances
+        float deduction_percent
+        datetime2 created_at
+    }
+    payroll {
+        int id PK
+        int employee_id FK
+        int month
+        int year
+        float basic_pay
+        float hra
+        float da
+        float travel_allowance
+        float medical_allowance
+        float other_allowances
+        float total_allowances
+        float deductions
+        float gross_pay
+        float net_pay
+        nvarchar status
+        date generated_date
+        date paid_date
+        datetime2 created_at
+    }
+    appraisal_cycles {
+        int id PK
+        nvarchar name
+        date start_date
+        date end_date
+        nvarchar status
+        datetime2 created_at
+    }
+    appraisals {
+        int id PK
+        int employee_id FK
+        int cycle_id FK
+        int reviewer_id FK
+        float overall_rating
+        nvarchar comments
+        nvarchar status
+        datetime2 created_at
+        datetime2 updated_at
+    }
+    kpis {
+        int id PK
+        int appraisal_id FK
+        nvarchar kpi_name
+        float kpi_weight
+        float score
+        nvarchar comments
+        datetime2 created_at
+    }
+    training_courses {
+        int id PK
+        nvarchar name
+        nvarchar description
+        nvarchar instructor
+        float duration_hours
+        int max_participants
+        nvarchar status
+        datetime2 created_at
+    }
+    enrollments {
+        int id PK
+        int employee_id FK
+        int course_id FK
+        date enrollment_date
+        date completion_date
+        nvarchar status
+        float score
+        datetime2 created_at
+    }
+    certifications {
+        int id PK
+        int employee_id FK
+        nvarchar name
+        nvarchar issuing_authority
+        date issue_date
+        date expiry_date
+        nvarchar credential_url
+        datetime2 created_at
+    }
+    audit_log {
+        int id PK
+        nvarchar table_name
+        int record_id
+        nvarchar action
+        nvarchar old_values
+        nvarchar new_values
+        nvarchar changed_by
+        datetime2 changed_at
+    }
+    departments ||--o{ roles : "has"
+    departments ||--o{ employees : "employs"
+    departments ||--o{ job_postings : "posts"
+    employees |o--|| departments : "belongs to"
+    employees |o--|| roles : "has role"
+    employees |o--o{ employees : "manages"
+    departments |o--o| employees : "managed by"
+    roles ||--o{ job_postings : "linked to"
+    job_postings ||--o{ applications : "receives"
+    applications ||--o| interviews : "scheduled as"
+    employees |o--o{ interviews : "conducted by"
+    employees ||--o{ attendance : "has"
+    employees ||--o{ leave_requests : "requests"
+    employees |o--o{ leave_requests : "approved by"
+    leave_requests |o--|| employees : "requested by"
+    employees ||--o{ payroll : "receives"
+    appraisal_cycles ||--o{ appraisals : "contains"
+    employees ||--o{ appraisals : "evaluated in"
+    employees |o--o{ appraisals : "reviewed by"
+    appraisals ||--o{ kpis : "measures"
+    training_courses ||--o{ enrollments : "enrolled in"
+    employees ||--o{ enrollments : "participates"
+    employees ||--o{ certifications : "holds"
+`;
+
+// Render ERD
+const erdContainer = document.getElementById('erd-container');
+const erdDiv = document.createElement('div');
+erdDiv.className = 'mermaid';
+erdDiv.textContent = erdDiagram;
+erdContainer.appendChild(erdDiv);
+
+// Load Mermaid
+const mermaidScript = document.createElement('script');
+mermaidScript.src = 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js';
+mermaidScript.onload = () => {
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+};
+document.head.appendChild(mermaidScript);
+
+// Database Diagram rendering
+const COLORS = {
+  org: '#0969da', hr: '#2da44e', recruit: '#d08800',
+  attend: '#8250df', payroll: '#cf222e', perf: '#1b7c83',
+  training: '#7a5c00', audit: '#656d76'
+};
+const MODULES = {
+  departments: 'org', roles: 'org',
+  employees: 'hr',
+  job_postings: 'recruit', applications: 'recruit', interviews: 'recruit',
+  attendance: 'attend', leave_requests: 'attend',
+  salary_structures: 'payroll', payroll: 'payroll',
+  appraisal_cycles: 'perf', appraisals: 'perf', kpis: 'perf',
+  training_courses: 'training', enrollments: 'training', certifications: 'training',
+  audit_log: 'audit'
+};
+const RELS = [
+  ['roles', 'department_id', 'departments', 'id'],
+  ['employees', 'department_id', 'departments', 'id'],
+  ['employees', 'role_id', 'roles', 'id'],
+  ['employees', 'manager_id', 'employees', 'id'],
+  ['job_postings', 'department_id', 'departments', 'id'],
+  ['job_postings', 'role_id', 'roles', 'id'],
+  ['applications', 'job_posting_id', 'job_postings', 'id'],
+  ['interviews', 'application_id', 'applications', 'id'],
+  ['interviews', 'interviewer_id', 'employees', 'id'],
+  ['attendance', 'employee_id', 'employees', 'id'],
+  ['leave_requests', 'employee_id', 'employees', 'id'],
+  ['leave_requests', 'approved_by', 'employees', 'id'],
+  ['payroll', 'employee_id', 'employees', 'id'],
+  ['appraisals', 'employee_id', 'employees', 'id'],
+  ['appraisals', 'cycle_id', 'appraisal_cycles', 'id'],
+  ['appraisals', 'reviewer_id', 'employees', 'id'],
+  ['kpis', 'appraisal_id', 'appraisals', 'id'],
+  ['enrollments', 'employee_id', 'employees', 'id'],
+  ['enrollments', 'course_id', 'training_courses', 'id'],
+  ['certifications', 'employee_id', 'employees', 'id'],
+  ['departments', 'manager_id', 'employees', 'id']
+];
+const LAYOUT = {
+  departments:       [0, 0, 'org'],
+  roles:             [0, 1, 'org'],
+  employees:         [0, 2, 'hr'],
+  job_postings:      [1, 0, 'recruit'],
+  applications:      [1, 1, 'recruit'],
+  interviews:        [1, 2, 'recruit'],
+  attendance:        [2, 0, 'attend'],
+  leave_requests:    [2, 1, 'attend'],
+  salary_structures: [2, 2, 'payroll'],
+  payroll:           [3, 0, 'payroll'],
+  appraisal_cycles:  [3, 1, 'perf'],
+  appraisals:        [3, 2, 'perf'],
+  kpis:              [4, 0, 'perf'],
+  training_courses:  [4, 1, 'training'],
+  enrollments:       [4, 2, 'training'],
+  certifications:    [5, 0, 'training'],
+  audit_log:         [5, 1, 'audit']
+};
+
+function renderTableBox(tbl) {
+  const mod = MODULES[tbl.name] || 'org';
+  let html = `<div class="table-box module-${mod}" data-table="${tbl.name}">`;
+  html += `<div class="table-header">📋 ${tbl.name} <span class="table-badge">${tbl.cols.length} cols</span></div>`;
+  for (const c of tbl.cols) {
+    let icon = '';
+    if (c.pk) icon = '<span title="Primary Key">🔑</span>';
+    else if (c.fk) icon = '<span title="Foreign Key">🔗</span>';
+    else icon = '<span style="color:#ccc">·</span>';
+    const nullable = c.nullable ? '<span class="col-null">NULL</span>' : '<span class="col-null" style="color:#cf222e;font-weight:500;">NOT NULL</span>';
+    const def = c.default ? `<span class="col-default">[${c.default}]</span>` : '';
+    const fkRef = c.fk ? `<span class="col-fkref">→ ${c.fk}</span>` : '';
+    html += `<div class="col-row" data-table="${tbl.name}" data-col="${c.name}">
+      <span class="col-icon">${icon}</span>
+      <span class="col-name">${c.name}</span>
+      <span class="col-type">${c.type}</span>
+      ${nullable}
+      ${def}
+      ${fkRef}
+    </div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderDbDiagram() {
+  const container = document.getElementById('db-diagram-container');
+  let maxRow = 0, maxCol = 0;
+  for (const t of TABLES) {
+    if (LAYOUT[t.name]) {
+      maxRow = Math.max(maxRow, LAYOUT[t.name][0]);
+      maxCol = Math.max(maxCol, LAYOUT[t.name][1]);
+    }
+  }
+  const gridArr = [];
+  for (let r = 0; r <= maxRow; r++) {
+    gridArr[r] = [];
+    for (let c = 0; c <= maxCol; c++) {
+      gridArr[r][c] = '';
+    }
+  }
+  for (const t of TABLES) {
+    if (LAYOUT[t.name]) {
+      const [r, c] = LAYOUT[t.name];
+      gridArr[r][c] = renderTableBox(t);
+    }
+  }
+  container.innerHTML = `<div id="db-grid" style="display:grid;grid-template-columns:repeat(${maxCol+1},1fr);gap:16px;position:relative;"></div>`;
+  const grid = document.getElementById('db-grid');
+  for (let r = 0; r <= maxRow; r++) {
+    for (let c = 0; c <= maxCol; c++) {
+      const cell = document.createElement('div');
+      cell.style.gridRow = `${r+1}`;
+      cell.style.gridColumn = `${c+1}`;
+      cell.innerHTML = gridArr[r][c];
+      grid.appendChild(cell);
+    }
+  }
+}
+
+renderDbDiagram();
+</script>
+</body>
+</html>
