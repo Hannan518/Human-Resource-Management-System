@@ -2,6 +2,10 @@
 
 A feature-rich web-based Human Resource Management System built with Python Flask and Microsoft SQL Server, designed to streamline HR operations including employee management, attendance, payroll, performance reviews, recruitment, and training.
 
+## Application Preview
+
+![Dashboard](images/Screenshot%202026-06-03%20163327.png)
+
 ## Features
 
 - **Dashboard** — Real-time metrics, department-wise statistics, pending leaves, open positions, and today's attendance
@@ -202,6 +206,10 @@ python seed.py
 | Check Constraints | Domain integrity across all entities |
 | JSON Export | Audit trail serialization via `FOR JSON PATH` |
 
-## Author(s)
+## Authors
+
+| Name | 
+|------|
+| Muhammad Hannan Najeeb |
 
 Built as a Database Systems course project — all SQL schema, triggers, views, and application logic implemented from scratch.

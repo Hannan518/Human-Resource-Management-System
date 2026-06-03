@@ -5,7 +5,6 @@ __pycache__/
 static/uploads/
 *.pdf
 *.docx
-*.png
 venv/
 .env
 .idea/
